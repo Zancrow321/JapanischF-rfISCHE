@@ -29,6 +29,7 @@ npm run build:web
 | --- | --- |
 | `src/app/` | Bildschirme (Expo Router), Tabs unter `(tabs)/` |
 | `src/data/` | Kana-Tabellen, Zugriff auf Kanji und Strichdaten |
+| `src/book/` | Lernbuch: Kapitel und Lektionen (Inhalte in `chapters/`), Prüfen der Übungen |
 | `src/db/` | SQLite-Datenbank für Auswahl und Lernstand, mit Migrationen |
 | `scripts/data/` | Skript, das die Lerndaten aus den Quelldaten erzeugt |
 | `assets/data/` | Erzeugte Lerndaten (nicht von Hand bearbeiten) |

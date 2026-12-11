@@ -87,6 +87,18 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE review_card ADD COLUMN scheduled_days INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE review_card ADD COLUMN learning_steps INTEGER NOT NULL DEFAULT 0;
   `,
+  // Version 3: Lernstand im Lernbuch
+  `
+  CREATE TABLE lesson_progress (
+    lesson_id TEXT PRIMARY KEY NOT NULL,
+    opened_at INTEGER,
+    best_score REAL,
+    passed_at INTEGER,
+    -- Vokabelliste, in die die Wörter der Lektion übernommen wurden
+    vocab_list_id INTEGER,
+    updated_at INTEGER NOT NULL
+  );
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

@@ -1,11 +1,15 @@
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { recommendedLesson } from '@/book';
+import { Button } from '@/components/button';
 import { PracticeCard } from '@/components/practice-card';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { ALL_KANA } from '@/data/kana';
 import { KANJI, kanjiItemId } from '@/data/kanji';
+import { useBookProgress } from '@/hooks/use-book';
 import { useKanaDue, useKanjiDue } from '@/hooks/use-kana-due';
 import { useSelection } from '@/hooks/use-selection';
 import { useStats } from '@/hooks/use-stats';
@@ -22,6 +26,8 @@ export default function StartScreen() {
   const kanjiDue = useKanjiDue(KANJI_MODE);
   const stats = useStats();
   const vocab = useVocabOverview();
+  const book = useBookProgress();
+  const nextLesson = book.loaded ? recommendedLesson(book.progress) : undefined;
   const kanaActive = ALL_KANA.filter((k) => active.has(k.id)).length;
   const kanjiActive = KANJI.filter((k) => active.has(kanjiItemId(k))).length;
 
@@ -31,6 +37,19 @@ export default function StartScreen() {
         日本語
       </ThemedText>
       <ThemedText>Dein Begleiter zum Japanischunterricht.</ThemedText>
+
+      {nextLesson ? (
+        <View style={[styles.card, windowStyle(theme, theme.accentSoft)]}>
+          <ThemedText type="smallBold">Lernbuch</ThemedText>
+          <ThemedText>
+            Lektion {nextLesson.number}: {nextLesson.title}
+          </ThemedText>
+          <Button
+            label={book.progress.get(nextLesson.id)?.openedAt ? 'Weiterlernen' : 'Lektion starten'}
+            onPress={() => router.push({ pathname: '/buch/[id]', params: { id: nextLesson.id } })}
+          />
+        </View>
+      ) : null}
 
       {readDue.selected > 0 || kanjiDue.selected === 0 ? (
         <PracticeCard

@@ -27,6 +27,10 @@ export default function TabLayout() {
         options={{ title: 'Start', tabBarIcon: ({ color }) => <TabIcon glyph="家" color={color} /> }}
       />
       <Tabs.Screen
+        name="buch"
+        options={{ title: 'Lernbuch', tabBarLabel: 'Buch', tabBarIcon: ({ color }) => <TabIcon glyph="本" color={color} /> }}
+      />
+      <Tabs.Screen
         name="vocab"
         options={{ title: 'Vokabeln', tabBarIcon: ({ color }) => <TabIcon glyph="語" color={color} /> }}
       />
