@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { Block, Example } from '@/book';
+import { japaneseNumber, type Block, type Example } from '@/book';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme, windowStyle } from '@/hooks/use-theme';
@@ -50,7 +50,42 @@ export function BlockView({ block, romaji }: { block: Block; romaji: boolean }) 
       </View>
     );
   }
+  if (block.kind === 'numberTable') return <NumberTable from={block.from} to={block.to} romaji={romaji} />;
   return <ExampleView example={block} romaji={romaji} />;
+}
+
+/** Zahlentafel: Ziffer, Kanji und Lesung; Tipp liest die Zahl vor. */
+function NumberTable({ from, to, romaji }: { from: number; to: number; romaji: boolean }) {
+  const theme = useTheme();
+  const numbers = Array.from({ length: to - from + 1 }, (_, i) => japaneseNumber(from + i));
+  return (
+    <View style={styles.numbers}>
+      {numbers.map((n) => (
+        <Pressable
+          key={n.value}
+          accessibilityRole="button"
+          accessibilityLabel={`${n.value}, ${n.kana}. Vorlesen`}
+          onPress={() => speakJapanese(n.kana)}
+          style={({ pressed }) => [
+            styles.number,
+            { backgroundColor: theme.background, borderColor: theme.border, opacity: pressed ? 0.6 : 1 },
+          ]}>
+          <ThemedText type="smallBold" style={{ color: theme.accent }}>
+            {n.value}
+          </ThemedText>
+          <ThemedText style={styles.numberKanji}>{n.kanji}</ThemedText>
+          <ThemedText type="small" style={styles.numberText}>
+            {n.kana}
+          </ThemedText>
+          {romaji ? (
+            <ThemedText type="small" themeColor="textSecondary" style={[styles.numberText, styles.romaji]}>
+              {n.romaji}
+            </ThemedText>
+          ) : null}
+        </Pressable>
+      ))}
+    </View>
+  );
 }
 
 /** Antwort einer Auswahlfrage über die ganze Breite (die Antworten sind oft ganze Sätze). */
@@ -101,6 +136,18 @@ const styles = StyleSheet.create({
   exampleTop: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.two },
   ja: { fontSize: 20, lineHeight: 30, flexShrink: 1 },
   romaji: { fontStyle: 'italic' },
+  numbers: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  number: {
+    width: '30%',
+    flexGrow: 1,
+    borderWidth: 1,
+    borderRadius: Spacing.two,
+    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.one,
+    alignItems: 'center',
+  },
+  numberKanji: { fontSize: 18, lineHeight: 26 },
+  numberText: { fontSize: 12, lineHeight: 16, textAlign: 'center' },
   tip: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.one },
   option: { borderWidth: 2, borderRadius: Spacing.three, paddingVertical: Spacing.three, paddingHorizontal: Spacing.three },
   optionText: { fontSize: 18, lineHeight: 26 },

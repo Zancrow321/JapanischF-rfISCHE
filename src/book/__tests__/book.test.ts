@@ -7,6 +7,8 @@ import {
   buildRun,
   isOrderCorrect,
   isPassed,
+  japaneseNumber,
+  numberExercises,
   prepareExercise,
   recommendedLesson,
   runLength,
@@ -154,5 +156,48 @@ describe('Wortfragen', () => {
     expect(buildRun(lesson, 'uebung', seeded()).length).toBe(runLength(lesson, 'uebung'));
     expect(buildRun(lesson, 'test', seeded()).length).toBe(runLength(lesson, 'test'));
     expect(runLength(lesson, 'uebung')).toBe(lesson.exercises.length + lesson.words.length);
+  });
+});
+
+describe('Zahlen', () => {
+  it('liest Zahlen richtig', () => {
+    const r = (n: number) => japaneseNumber(n);
+    expect(r(0).kana).toBe('ゼロ');
+    expect(r(4).kana).toBe('よん');
+    expect(r(10).kana).toBe('じゅう');
+    expect(r(11).kana).toBe('じゅういち');
+    expect(r(20).kana).toBe('にじゅう');
+    expect(r(47)).toMatchObject({ kana: 'よんじゅうなな', kanji: '四十七', romaji: 'yonjūnana' });
+    expect(r(99).kanji).toBe('九十九');
+    expect(r(100)).toMatchObject({ kana: 'ひゃく', kanji: '百' });
+    expect(() => r(101)).toThrow();
+  });
+
+  it('hat für alle Zahlen von 1 bis 100 eine eigene Lesung und Schreibweise', () => {
+    const all = Array.from({ length: 100 }, (_, i) => japaneseNumber(i + 1));
+    expect(new Set(all.map((n) => n.kana)).size).toBe(100);
+    expect(new Set(all.map((n) => n.kanji)).size).toBe(100);
+  });
+
+  it('baut gültige Zufallsfragen in jedem Bereich', () => {
+    for (const range of [[0, 10], [11, 99], [1, 100]] as [number, number][]) {
+      for (let seed = 1; seed < 30; seed++) {
+        for (const e of numberExercises(range, 12, seeded(seed))) {
+          if (e.kind === 'choice') {
+            expect(e.options.length).toBe(4);
+            expect(new Set(e.options).size).toBe(4);
+          } else {
+            expect(isOrderCorrect(e, e.tiles)).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it('nimmt Zahlenfragen in Übungen und Test der Zahlenlektionen', () => {
+    for (const lesson of ALL_LESSONS.filter((l) => l.numbers)) {
+      expect(buildRun(lesson, 'uebung', seeded()).length).toBe(runLength(lesson, 'uebung'));
+      expect(buildRun(lesson, 'test', seeded()).length).toBe(runLength(lesson, 'test'));
+    }
   });
 });

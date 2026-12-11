@@ -17,7 +17,9 @@ export type Block =
   | { kind: 'text'; text: string }
   | ({ kind: 'example' } & Example)
   /** Hervorgehobener Hinweis, z. B. eine Ausnahme oder ein typischer Fehler */
-  | { kind: 'tip'; text: string };
+  | { kind: 'tip'; text: string }
+  /** Tafel der Zahlen von `from` bis `to` mit Kanji und Lesung */
+  | { kind: 'numberTable'; from: number; to: number };
 
 export type Section = { title: string; blocks: Block[] };
 
@@ -73,6 +75,8 @@ export type Lesson = {
   exercises: Exercise[];
   /** Fragen des Abschlusstests */
   test: Exercise[];
+  /** Zufallsfragen zu Zahlen: Bereich und Anzahl in Übungen und Test */
+  numbers?: { range: [number, number]; practice: number; test: number };
 };
 
 export type Chapter = { id: string; number: number; title: string; lessons: Lesson[] };

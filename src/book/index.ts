@@ -1,11 +1,16 @@
 import { KAPITEL_1 } from './chapters/kapitel-1';
 import { KAPITEL_2 } from './chapters/kapitel-2';
+import { KAPITEL_3 } from './chapters/kapitel-3';
+import { numberExercises } from './numbers';
+import { shuffle } from './shuffle';
 import type { BookWord, Chapter, ChoiceExercise, Exercise, Lesson, OrderExercise } from './types';
 
 export type * from './types';
+export { japaneseNumber, numberExercises, type JapaneseNumber } from './numbers';
+export { shuffle };
 
 /** Alle Kapitel in Buchreihenfolge. Neue Kapitel hier anhängen. */
-export const BOOK: Chapter[] = [KAPITEL_1, KAPITEL_2];
+export const BOOK: Chapter[] = [KAPITEL_1, KAPITEL_2, KAPITEL_3];
 
 export const ALL_LESSONS: Lesson[] = BOOK.flatMap((c) => c.lessons);
 
@@ -51,16 +56,6 @@ const joined = (tiles: string[]) => tiles.join('').replace(/\s+/g, '');
 export function isOrderCorrect(ex: OrderExercise, placed: string[]): boolean {
   const given = joined(placed);
   return [ex.tiles, ...(ex.alternatives ?? [])].some((t) => joined(t) === given);
-}
-
-/** Zufällige Reihenfolge (Fisher-Yates); `random` ist austauschbar für Tests. */
-export function shuffle<T>(items: readonly T[], random: () => number = Math.random): T[] {
-  const a = [...items];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
 }
 
 /** Eine Frage, wie sie angezeigt wird: Antworten bzw. Bausteine schon gemischt. */
@@ -133,18 +128,28 @@ export function wordExercises(lesson: Lesson, random: () => number = Math.random
  */
 export function buildRun(lesson: Lesson, part: 'uebung' | 'test', random: () => number = Math.random): PreparedExercise[] {
   const words = wordExercises(lesson, random);
+  const nums = lesson.numbers;
   const list =
     part === 'test'
-      ? shuffle([...lesson.test, ...shuffle(words, random).slice(0, TEST_WORD_QUESTIONS)], random)
-      : [...lesson.exercises, ...shuffle(words, random)];
+      ? shuffle(
+          [
+            ...lesson.test,
+            ...shuffle(words, random).slice(0, TEST_WORD_QUESTIONS),
+            ...(nums ? numberExercises(nums.range, nums.test, random) : []),
+          ],
+          random,
+        )
+      : [...lesson.exercises, ...(nums ? numberExercises(nums.range, nums.practice, random) : []), ...shuffle(words, random)];
   return list.map((e) => prepareExercise(e, random));
 }
 
 /** Anzahl der Fragen eines Durchgangs, für die Knöpfe auf der Lektionsseite. */
 export function runLength(lesson: Lesson, part: 'uebung' | 'test'): number {
+  const n = lesson.numbers;
+  const size = n ? n.range[1] - n.range[0] + 1 : 0;
   return part === 'test'
-    ? lesson.test.length + Math.min(TEST_WORD_QUESTIONS, lesson.words.length)
-    : lesson.exercises.length + lesson.words.length;
+    ? lesson.test.length + Math.min(TEST_WORD_QUESTIONS, lesson.words.length) + (n ? Math.min(n.test, size) : 0)
+    : lesson.exercises.length + lesson.words.length + (n ? Math.min(n.practice, size) : 0);
 }
 
 /** Schreibweise mit Kanji nur speichern, wenn sie sich von der Lesung unterscheidet. */
