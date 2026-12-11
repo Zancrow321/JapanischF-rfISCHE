@@ -1,13 +1,18 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { BOOK, chapterDone, recommendedLesson, type Lesson, type LessonProgress } from '@/book';
+import { ALL_LESSONS, BOOK, chapterDone, recommendedLesson, type Lesson, type LessonProgress } from '@/book';
 import { Button } from '@/components/button';
 import { ProgressBar } from '@/components/quiz';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { countMissingBookWords, syncAllBookWords } from '@/db/lessons';
+import { vocabListItemId } from '@/db/vocab';
 import { useBookProgress } from '@/hooks/use-book';
+import { useSelection } from '@/hooks/use-selection';
 import { useTheme, windowStyle } from '@/hooks/use-theme';
 
 const openLesson = (l: Lesson) => router.push({ pathname: '/buch/[id]', params: { id: l.id } });
@@ -38,6 +43,8 @@ export default function BookScreen() {
         )}
       </View>
 
+      <BookWordsCard />
+
       {BOOK.map((chapter) => {
         const done = chapterDone(chapter, progress);
         return (
@@ -62,6 +69,59 @@ export default function BookScreen() {
         );
       })}
     </Screen>
+  );
+}
+
+/** Übernimmt alle Wörter des Buchs in den Vokabeltrainer (eine Liste pro Lektion). */
+function BookWordsCard() {
+  const db = useSQLiteContext();
+  const theme = useTheme();
+  const { setMany } = useSelection();
+  const [missing, setMissing] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      countMissingBookWords(db, ALL_LESSONS).then((n) => {
+        if (!cancelled) setMissing(n);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, [db]),
+  );
+
+  async function syncAll() {
+    setBusy(true);
+    try {
+      const ids = await syncAllBookWords(db, ALL_LESSONS);
+      await setMany(ids.map(vocabListItemId), true);
+      setMissing(0);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (missing === null) return null;
+  const total = ALL_LESSONS.reduce((n, l) => n + l.words.length, 0);
+  return (
+    <View style={[styles.card, windowStyle(theme)]}>
+      <ThemedText type="smallBold">Vokabeln aus dem Buch</ThemedText>
+      {missing === 0 ? (
+        <ThemedText type="small" style={{ color: theme.success }}>
+          ✓ Alle {total} Wörter sind im Vokabeltrainer (eine Liste pro Lektion).
+        </ThemedText>
+      ) : (
+        <>
+          <ThemedText type="small" themeColor="textSecondary">
+            {missing} von {total} Wörtern fehlen noch im Vokabeltrainer. Ein Tipp legt für jede Lektion eine Liste an
+            und schaltet sie zum Lernen an.
+          </ThemedText>
+          <Button label="Alle Buch-Wörter übernehmen" onPress={syncAll} disabled={busy} />
+        </>
+      )}
+    </View>
   );
 }
 

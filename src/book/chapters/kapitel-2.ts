@@ -51,6 +51,8 @@ export const KAPITEL_2: Chapter = {
             ex('ドイツ人', 'Doitsujin', 'Deutsche/r', 'ドイツじん'),
             ex('スイス人', 'Suisujin', 'Schweizer/in', 'スイスじん'),
             ex('ドイツ人です。', 'Doitsujin desu', '(Ich bin) Deutsche/r.', 'ドイツじんです。'),
+            text('Mit 語 (ご) statt 人 wird daraus die Sprache: 日本語 ist Japanisch.'),
+            ex('日本語で どうぞ。', 'Nihongo de dōzo', 'Auf Japanisch, bitte!', 'にほんごで どうぞ。'),
           ],
         },
         {
@@ -79,6 +81,7 @@ export const KAPITEL_2: Chapter = {
         word('ドイツ人', 'ドイツじん', 'Deutsche/r'),
         word('スイス人', 'スイスじん', 'Schweizer/in'),
         word('人', 'ひと', 'Mensch; Person'),
+        word('日本語', 'にほんご', 'Japanisch (Sprache)'),
       ],
       chars: [...kata('トドイツスズ'), ...kanji('日本人')],
       exercises: [

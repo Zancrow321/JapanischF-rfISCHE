@@ -1,6 +1,6 @@
 import { KAPITEL_1 } from './chapters/kapitel-1';
 import { KAPITEL_2 } from './chapters/kapitel-2';
-import type { Chapter, Exercise, Lesson, OrderExercise } from './types';
+import type { BookWord, Chapter, ChoiceExercise, Exercise, Lesson, OrderExercise } from './types';
 
 export type * from './types';
 
@@ -81,10 +81,70 @@ export function prepareExercise(ex: Exercise, random: () => number = Math.random
   return { kind: 'order', source: ex, pool };
 }
 
-/** Die Fragen für einen Durchgang: Übungen in Buchreihenfolge, der Test gemischt. */
+/** So viele Wortfragen kommen zusätzlich in den Abschlusstest. */
+export const TEST_WORD_QUESTIONS = 3;
+
+/** Bis zu drei falsche Antworten: zuerst aus derselben Lektion, dann aus dem ganzen Buch. */
+function distractors(right: string, pick: (w: BookWord) => string, lesson: Lesson, random: () => number): string[] {
+  const seen = new Set([right]);
+  const out: string[] = [];
+  const pools = [shuffle(lesson.words, random), shuffle(ALL_LESSONS.flatMap((l) => l.words), random)];
+  for (const pool of pools) {
+    for (const w of pool) {
+      const v = pick(w);
+      if (out.length >= 3) return out;
+      if (!seen.has(v)) {
+        seen.add(v);
+        out.push(v);
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Wortfragen zu allen Wörtern der Lektion, abwechselnd Deutsch → Japanisch und Japanisch → Deutsch.
+ * Sie entstehen aus der Wortliste, neue Wörter werden also automatisch mit abgefragt.
+ */
+export function wordExercises(lesson: Lesson, random: () => number = Math.random): ChoiceExercise[] {
+  return lesson.words.map((w, i) => {
+    const reading = w.ja !== w.kana ? ` (${w.kana})` : '';
+    if (i % 2 === 0) {
+      return {
+        kind: 'choice',
+        question: `Wie heißt „${w.de}“ auf Japanisch?`,
+        options: [w.ja, ...distractors(w.ja, (x) => x.ja, lesson, random)],
+        explain: `„${w.de}“ heißt ${w.ja}${reading}.`,
+      };
+    }
+    return {
+      kind: 'choice',
+      question: 'Was bedeutet dieses Wort?',
+      ja: w.ja,
+      options: [w.de, ...distractors(w.de, (x) => x.de, lesson, random)],
+      explain: `${w.ja}${reading} bedeutet „${w.de}“.`,
+    };
+  });
+}
+
+/**
+ * Die Fragen für einen Durchgang: Übungen in Buchreihenfolge, danach alle Wörter der Lektion.
+ * Der Test ist gemischt und enthält zusätzlich einige Wortfragen.
+ */
 export function buildRun(lesson: Lesson, part: 'uebung' | 'test', random: () => number = Math.random): PreparedExercise[] {
-  const list = part === 'test' ? shuffle(lesson.test, random) : lesson.exercises;
+  const words = wordExercises(lesson, random);
+  const list =
+    part === 'test'
+      ? shuffle([...lesson.test, ...shuffle(words, random).slice(0, TEST_WORD_QUESTIONS)], random)
+      : [...lesson.exercises, ...shuffle(words, random)];
   return list.map((e) => prepareExercise(e, random));
+}
+
+/** Anzahl der Fragen eines Durchgangs, für die Knöpfe auf der Lektionsseite. */
+export function runLength(lesson: Lesson, part: 'uebung' | 'test'): number {
+  return part === 'test'
+    ? lesson.test.length + Math.min(TEST_WORD_QUESTIONS, lesson.words.length)
+    : lesson.exercises.length + lesson.words.length;
 }
 
 /** Schreibweise mit Kanji nur speichern, wenn sie sich von der Lesung unterscheidet. */

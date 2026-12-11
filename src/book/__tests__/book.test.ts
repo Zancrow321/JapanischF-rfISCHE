@@ -9,7 +9,9 @@ import {
   isPassed,
   prepareExercise,
   recommendedLesson,
+  runLength,
   vocabFromWord,
+  wordExercises,
   type LessonProgress,
   type OrderExercise,
 } from '..';
@@ -105,11 +107,6 @@ describe('Antworten prüfen', () => {
     expect(isPassed(0, 0)).toBe(false);
   });
 
-  it('baut Übungen und Test einer Lektion', () => {
-    const lesson = ALL_LESSONS[0];
-    expect(buildRun(lesson, 'uebung', seeded()).length).toBe(lesson.exercises.length);
-    expect(buildRun(lesson, 'test', seeded()).length).toBe(lesson.test.length);
-  });
 });
 
 describe('Empfehlung', () => {
@@ -135,5 +132,27 @@ describe('Wörter in den Vokabeltrainer', () => {
   it('speichert Kanji nur, wenn es welche gibt', () => {
     expect(vocabFromWord({ ja: '日本', kana: 'にほん', de: 'Japan' }).written).toBe('日本');
     expect(vocabFromWord({ ja: 'くるま', kana: 'くるま', de: 'Auto' }).written).toBeNull();
+  });
+});
+
+describe('Wortfragen', () => {
+  it('fragt jedes Wort der Lektion ab, mit vier verschiedenen Antworten', () => {
+    for (const lesson of ALL_LESSONS) {
+      const qs = wordExercises(lesson, seeded(7));
+      expect(qs.length).toBe(lesson.words.length);
+      qs.forEach((q, i) => {
+        const w = lesson.words[i];
+        expect(q.options[0]).toBe(i % 2 === 0 ? w.ja : w.de);
+        expect(q.options.length).toBe(4);
+        expect(new Set(q.options).size).toBe(4);
+      });
+    }
+  });
+
+  it('nimmt alle Wörter in die Übungen und einige in den Test', () => {
+    const lesson = ALL_LESSONS[0];
+    expect(buildRun(lesson, 'uebung', seeded()).length).toBe(runLength(lesson, 'uebung'));
+    expect(buildRun(lesson, 'test', seeded()).length).toBe(runLength(lesson, 'test'));
+    expect(runLength(lesson, 'uebung')).toBe(lesson.exercises.length + lesson.words.length);
   });
 });

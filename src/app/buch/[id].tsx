@@ -3,7 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
-import { findLesson, nextLesson, type LessonProgress } from '@/book';
+import { findLesson, nextLesson, runLength, type LessonProgress } from '@/book';
 import { BlockView } from '@/components/book';
 import { Button } from '@/components/button';
 import { CharTile } from '@/components/char-tile';
@@ -11,7 +11,7 @@ import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { charHref } from '@/data/lookup';
-import { getLessonProgress, getLessonVocabList, importLessonWords, markLessonOpened } from '@/db/lessons';
+import { getLessonProgress, getLessonVocabList, importLessonWords, lessonListName, markLessonOpened } from '@/db/lessons';
 import { getSetting, setSetting } from '@/db/settings';
 import { vocabListItemId } from '@/db/vocab';
 import { useSelection } from '@/hooks/use-selection';
@@ -73,7 +73,7 @@ export default function LessonScreen() {
     if (!lesson) return;
     setBusy(true);
     try {
-      const newId = await importLessonWords(db, lesson.id, `Buch ${lesson.number}: ${lesson.title}`, lesson.words);
+      const newId = await importLessonWords(db, lesson.id, lessonListName(lesson), lesson.words);
       await setMany([vocabListItemId(newId)], true);
       setListId(newId);
     } finally {
@@ -184,10 +184,10 @@ export default function LessonScreen() {
 
       <View style={[styles.section, windowStyle(theme, theme.accentSoft)]}>
         <ThemedText type="smallBold">Üben</ThemedText>
-        <Button label={`Übungen (${lesson.exercises.length})`} onPress={() => startRun('uebung')} />
+        <Button label={`Übungen und Wörter (${runLength(lesson, 'uebung')})`} onPress={() => startRun('uebung')} />
         <Button
           variant="secondary"
-          label={`Abschlusstest (${lesson.test.length} Fragen)`}
+          label={`Abschlusstest (${runLength(lesson, 'test')} Fragen)`}
           onPress={() => startRun('test')}
         />
         <ThemedText type="small" themeColor="textSecondary">

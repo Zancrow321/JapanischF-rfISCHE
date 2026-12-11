@@ -1,9 +1,9 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import type { BookWord, LessonProgress } from '@/book';
+import type { BookWord, Lesson, LessonProgress } from '@/book';
 import { vocabFromWord } from '@/book';
 
-import { addWord, createList, getList } from './vocab';
+import { addWord, createList, getList, getWords } from './vocab';
 
 type Row = {
   lesson_id: string;
@@ -85,4 +85,42 @@ export async function importLessonWords(
     now,
   );
   return listId;
+}
+
+/** Name der Vokabelliste einer Lektion */
+export const lessonListName = (l: Lesson) => `Buch ${l.number}: ${l.title}`;
+
+const wordKey = (w: { kana: string; written: string | null }) => `${w.kana}|${w.written ?? ''}`;
+
+/** Wörter der Lektion, die noch nicht in ihrer Vokabelliste stehen (alle, wenn es keine Liste gibt). */
+async function missingWords(db: SQLiteDatabase, lesson: Lesson): Promise<{ listId: number | null; words: BookWord[] }> {
+  const listId = await getLessonVocabList(db, lesson.id);
+  if (!listId) return { listId: null, words: lesson.words };
+  const have = new Set((await getWords(db, [listId])).map(wordKey));
+  return { listId, words: lesson.words.filter((w) => !have.has(wordKey(vocabFromWord(w)))) };
+}
+
+/** Wie viele Wörter aus dem ganzen Buch noch nicht im Vokabeltrainer sind. */
+export async function countMissingBookWords(db: SQLiteDatabase, lessons: Lesson[]): Promise<number> {
+  let n = 0;
+  for (const l of lessons) n += (await missingWords(db, l)).words.length;
+  return n;
+}
+
+/**
+ * Bringt alle Wörter des Buchs in den Vokabeltrainer: fehlende Listen werden angelegt,
+ * bestehende um neu hinzugekommene Wörter ergänzt. Gibt die IDs aller Buchlisten zurück.
+ */
+export async function syncAllBookWords(db: SQLiteDatabase, lessons: Lesson[]): Promise<number[]> {
+  const ids: number[] = [];
+  for (const l of lessons) {
+    const { listId, words } = await missingWords(db, l);
+    if (!listId) {
+      ids.push(await importLessonWords(db, l.id, lessonListName(l), l.words));
+      continue;
+    }
+    for (const w of words) await addWord(db, listId, vocabFromWord(w));
+    ids.push(listId);
+  }
+  return ids;
 }

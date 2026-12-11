@@ -58,6 +58,7 @@ export const KAPITEL_1: Chapter = {
         word('すみません', 'すみません', 'Entschuldigung'),
         word('はい', 'はい', 'ja'),
         word('いいえ', 'いいえ', 'nein'),
+        word('いえ', 'いえ', 'nein (kurz, im Gespräch)'),
         word('いい', 'いい', 'gut'),
         word('ここ', 'ここ', 'hier; dieser Ort'),
         word('どうぞ', 'どうぞ', 'bitte (beim Anbieten)'),
@@ -124,6 +125,9 @@ export const KAPITEL_1: Chapter = {
       ],
       words: [
         word('わたし', 'わたし', 'ich'),
+        word('は', 'は', 'Themapartikel (gesprochen wa)'),
+        word('です', 'です', 'ist; bin; sind (höflich)'),
+        word('さん', 'さん', 'Herr/Frau (hinter dem Namen)'),
         word('がくせい', 'がくせい', 'Student/in; Schüler/in'),
         word('せんせい', 'せんせい', 'Lehrer/in (respektvoll, für andere)'),
         word('きょうし', 'きょうし', 'Lehrer/in (für sich selbst)'),
@@ -254,6 +258,7 @@ export const KAPITEL_1: Chapter = {
         },
       ],
       words: [
+        word('お', 'お', 'Höflichkeitspräfix'),
         word('なまえ', 'なまえ', 'Name'),
         word('おなまえ', 'おなまえ', '(Ihr) Name'),
         word('しごと', 'しごと', 'Beruf; Arbeit'),
