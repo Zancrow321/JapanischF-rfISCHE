@@ -1,12 +1,14 @@
 import { KAPITEL_1 } from './chapters/kapitel-1';
 import { KAPITEL_2 } from './chapters/kapitel-2';
 import { KAPITEL_3 } from './chapters/kapitel-3';
+import { answerKey } from '@/lib/romaji';
+
 import { numberExercises } from './numbers';
 import { shuffle } from './shuffle';
-import type { BookWord, Chapter, ChoiceExercise, Exercise, Lesson, OrderExercise } from './types';
+import type { BookWord, Chapter, ChoiceExercise, Exercise, Lesson, OrderExercise, WriteExercise } from './types';
 
 export type * from './types';
-export { japaneseNumber, numberExercises, type JapaneseNumber } from './numbers';
+export { guessNumber, japaneseNumber, listenNumber, numberExercises, numberReadings, type JapaneseNumber } from './numbers';
 export { shuffle };
 
 /** Alle Kapitel in Buchreihenfolge. Neue Kapitel hier anhängen. */
@@ -58,16 +60,28 @@ export function isOrderCorrect(ex: OrderExercise, placed: string[]): boolean {
   return [ex.tiles, ...(ex.alternatives ?? [])].some((t) => joined(t) === given);
 }
 
+/** Vergleich ohne lange Vokale: Anfänger schreiben oft „ju“ statt „jū“ oder „kyu“ statt „kyū“. */
+const lenientKey = (s: string) => answerKey(s).replace(/uu/g, 'u').replace(/oo/g, 'o');
+
+/** Prüft eine eingetippte Antwort (Romaji oder Kana). */
+export function isWriteCorrect(ex: WriteExercise, input: string): boolean {
+  if (!input.trim()) return false;
+  const given = lenientKey(input);
+  return ex.answers.some((a) => lenientKey(a) === given);
+}
+
 /** Eine Frage, wie sie angezeigt wird: Antworten bzw. Bausteine schon gemischt. */
 export type PreparedExercise =
   | { kind: 'choice'; source: Exercise & { kind: 'choice' }; options: string[]; answer: number }
-  | { kind: 'order'; source: OrderExercise; pool: string[] };
+  | { kind: 'order'; source: OrderExercise; pool: string[] }
+  | { kind: 'write'; source: WriteExercise };
 
 export function prepareExercise(ex: Exercise, random: () => number = Math.random): PreparedExercise {
   if (ex.kind === 'choice') {
     const order = shuffle(ex.options.map((_, i) => i), random);
     return { kind: 'choice', source: ex, options: order.map((i) => ex.options[i]), answer: order.indexOf(0) };
   }
+  if (ex.kind === 'write') return { kind: 'write', source: ex };
   let pool = shuffle([...ex.tiles, ...(ex.extra ?? [])], random);
   // Nicht gleich in der richtigen Reihenfolge anzeigen, wenn es sich vermeiden lässt.
   for (let tries = 0; tries < 5 && pool.length > 1 && joined(pool.slice(0, ex.tiles.length)) === joined(ex.tiles); tries++) {

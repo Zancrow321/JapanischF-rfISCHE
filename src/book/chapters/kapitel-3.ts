@@ -1,4 +1,4 @@
-import { choice, ex, kanji, order, text, tip, word } from '../build';
+import { choice, ex, guessNumber, kanji, listenNumber, order, text, tip, word } from '../build';
 import type { Chapter } from '../types';
 
 /** Kapitel 3: Zahlen von 0 bis 100. Die Zufallsfragen decken alle Zahlen ab (siehe numbers.ts). */
@@ -14,10 +14,11 @@ export const KAPITEL_3: Chapter = {
       goal: 'Du kannst von 0 bis 10 zählen und die Kanji dafür lesen.',
       sections: [
         {
-          title: 'Die Grundzahlen',
+          title: 'Hören und mitschreiben',
           blocks: [
-            text('Alle japanischen Zahlen bis 100 bauen auf diesen elf Wörtern auf. Lerne sie gut, dann ist der Rest leicht.'),
+            text('Tippe die Zahlen von 1 bis 10 mehrmals an und hör genau hin. Schreib dir die Aussprache in lateinischen Buchstaben so auf, dass du sie danach selbst aussprechen kannst. Zähl dann ein paar Mal laut von 1 bis 10.'),
             { kind: 'numberTable', from: 0, to: 10 },
+            tip('Typische Stolperstellen beim Mitschreiben: 4 ist „yon“ (ohne g), 6 ist „roku“, 9 ist „kyū“ (oder „ku“), 10 ist „jū“ und 0 ist „zero“. Ein Strich über dem Vokal (ū) bedeutet, dass er lang gesprochen wird.'),
           ],
         },
         {
@@ -54,6 +55,7 @@ export const KAPITEL_3: Chapter = {
       ],
       chars: kanji('一二三四五六七八九十'),
       exercises: [
+        ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(listenNumber),
         choice('Welche Lesung für 4 hört man beim Zählen meistens?', ['よん', 'し', 'しち', 'く'], 'し klingt wie „Tod“, darum meist よん.'),
         choice('Wie viele Striche hat das Kanji für 3?', ['drei', 'einen', 'zwei', 'vier'], '三 besteht aus drei waagerechten Strichen.'),
         choice('Welche zwei Lesungen hat 7?', ['なな und しち', 'なな und はち', 'し und しち', 'く und きゅう'], '7 = なな oder しち.'),
@@ -73,6 +75,13 @@ export const KAPITEL_3: Chapter = {
       title: 'Zahlen von 11 bis 99',
       goal: 'Du kannst jede Zahl bis 99 sagen, lesen und schreiben.',
       sections: [
+        {
+          title: 'Selbst herausfinden: die Regel',
+          blocks: [
+            text('Hör dir die Zahlen von 11 bis 20 an. Nach welcher Regel werden sie gebildet? Überleg dann, wie wohl 23, 45, 56, 78 und 99 heißen. In den Übungen kannst du deine Vermutung eintippen und hörst danach die Lösung. Lies erst danach weiter.'),
+            { kind: 'numberTable', from: 11, to: 20 },
+          ],
+        },
         {
           title: 'Zehn plus …',
           blocks: [
@@ -116,6 +125,7 @@ export const KAPITEL_3: Chapter = {
       ],
       chars: [],
       exercises: [
+        ...[23, 45, 56, 78, 99].map(guessNumber),
         choice('Was kommt bei japanischen Zahlen zuerst?', ['die Zehner', 'die Einer', 'egal', 'じゅう immer am Ende'], '23 = にじゅう (20) + さん (3).'),
         choice('Wie heißt 14?', ['じゅうよん', 'よんじゅう', 'じゅうし', 'よんじゅういち'], '14 = じゅう + よん; よんじゅう wäre 40.'),
         choice('Was ist さんじゅう?', ['30', '13', '3', '33'], 'さん + じゅう = drei Zehner.'),

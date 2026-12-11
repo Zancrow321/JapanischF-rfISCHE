@@ -57,7 +57,23 @@ export type OrderExercise = {
   explain: string;
 };
 
-export type Exercise = ChoiceExercise | OrderExercise;
+/**
+ * Antwort eintippen (Romaji oder Kana). Mit `listen` wird die Lesung vorgelesen und muss
+ * mitgeschrieben werden („Hören und notieren“).
+ */
+export type WriteExercise = {
+  kind: 'write';
+  question: string;
+  /** Japanischer Text zur Frage */
+  ja?: string;
+  /** Kana, die vorgelesen werden (Hörübung) */
+  listen?: string;
+  /** Richtige Lesungen in Kana; Romaji-Schreibweisen werden daraus abgeleitet */
+  answers: string[];
+  explain: string;
+};
+
+export type Exercise = ChoiceExercise | OrderExercise | WriteExercise;
 
 export type Lesson = {
   /** Dauerhafte ID für den Lernstand, z. B. "k1-l2". Nie ändern. */

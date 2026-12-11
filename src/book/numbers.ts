@@ -1,5 +1,5 @@
 import { shuffle } from './shuffle';
-import type { ChoiceExercise, Exercise, OrderExercise } from './types';
+import type { ChoiceExercise, Exercise, OrderExercise, WriteExercise } from './types';
 
 /**
  * Japanische Zahlen von 0 bis 100: Lesung, Romaji und Kanji werden aus den Ziffern gebaut,
@@ -60,6 +60,45 @@ export function japaneseNumber(n: number): JapaneseNumber {
   return { value: n, parts, kana: parts.join(''), romaji: romaji.join(''), kanji };
 }
 
+/** Weitere übliche Lesungen der Einer (0, 4, 7, 9) */
+const OTHER_READINGS: Record<number, string[]> = { 0: ['れい'], 4: ['し'], 7: ['しち'], 9: ['く'] };
+
+/** Alle akzeptierten Lesungen einer Zahl in Kana, die übliche zuerst. */
+export function numberReadings(n: number): string[] {
+  const j = japaneseNumber(n);
+  const out = [j.kana];
+  if (n === 100) return out;
+  const ones = n % 10;
+  if (n < 10 || ones !== 0) {
+    const prefix = n < 10 ? '' : j.parts.slice(0, -1).join('');
+    for (const alt of OTHER_READINGS[ones] ?? []) out.push(prefix + alt);
+  }
+  return out;
+}
+
+/** Hörübung: Zahl wird vorgelesen und in lateinischen Buchstaben mitgeschrieben. */
+export function listenNumber(n: number): WriteExercise {
+  const j = japaneseNumber(n);
+  return {
+    kind: 'write',
+    question: 'Hör zu und schreib die Aussprache in lateinischen Buchstaben.',
+    listen: j.kana,
+    answers: numberReadings(n),
+    explain: `${n} = ${j.kana} (${j.romaji}).`,
+  };
+}
+
+/** Vermutung: Wie lautet die Zahl wohl? Danach wird die Lösung vorgelesen. */
+export function guessNumber(n: number): WriteExercise {
+  const j = japaneseNumber(n);
+  return {
+    kind: 'write',
+    question: `Wie lautet wohl ${n}? Schreib deine Vermutung in lateinischen Buchstaben.`,
+    answers: numberReadings(n),
+    explain: `${n} = ${j.kanji} = ${j.kana} (${j.romaji}).`,
+  };
+}
+
 /** Ähnliche Zahlen als falsche Antworten: vertauschte Ziffern, Nachbarn, andere Zehner. */
 function similarNumbers(n: number, [from, to]: [number, number], random: () => number): number[] {
   const candidates = new Set<number>();
@@ -87,7 +126,11 @@ export function numberExercises(range: [number, number], count: number, random: 
     const j = japaneseNumber(n);
     const others = similarNumbers(n, range, random).map(japaneseNumber);
     const explain = `${n} = ${j.kanji} = ${j.kana} (${j.romaji}).`;
-    switch (i % 4) {
+    switch (i % 6) {
+      case 4:
+        return listenNumber(n);
+      case 5:
+        return guessNumber(n);
       case 0:
         return {
           kind: 'choice',

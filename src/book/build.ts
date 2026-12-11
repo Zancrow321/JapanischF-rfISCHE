@@ -1,5 +1,7 @@
 import type { Block, BookWord, ChoiceExercise, OrderExercise } from './types';
 
+export { guessNumber, listenNumber } from './numbers';
+
 /** Kurzschreibweisen, damit die Lektionsdateien gut lesbar bleiben. */
 
 export const text = (t: string): Block => ({ kind: 'text', text: t });

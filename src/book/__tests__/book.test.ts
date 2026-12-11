@@ -7,6 +7,10 @@ import {
   buildRun,
   isOrderCorrect,
   isPassed,
+  isWriteCorrect,
+  listenNumber,
+  guessNumber,
+  numberReadings,
   japaneseNumber,
   numberExercises,
   prepareExercise,
@@ -53,8 +57,11 @@ describe('Inhalte des Lernbuchs', () => {
       if (e.kind === 'choice') {
         expect(e.options.length).toBeGreaterThanOrEqual(2);
         expect(new Set(e.options).size).toBe(e.options.length);
-      } else {
+      } else if (e.kind === 'order') {
         expect(e.tiles.length).toBeGreaterThanOrEqual(2);
+      } else {
+        expect(e.answers.length).toBeGreaterThan(0);
+        for (const a of e.answers) expect(isWriteCorrect(e, a)).toBe(true);
       }
     }
     for (const s of lesson.sections) {
@@ -186,8 +193,10 @@ describe('Zahlen', () => {
           if (e.kind === 'choice') {
             expect(e.options.length).toBe(4);
             expect(new Set(e.options).size).toBe(4);
-          } else {
+          } else if (e.kind === 'order') {
             expect(isOrderCorrect(e, e.tiles)).toBe(true);
+          } else {
+            expect(isWriteCorrect(e, e.answers[0])).toBe(true);
           }
         }
       }
@@ -199,5 +208,34 @@ describe('Zahlen', () => {
       expect(buildRun(lesson, 'uebung', seeded()).length).toBe(runLength(lesson, 'uebung'));
       expect(buildRun(lesson, 'test', seeded()).length).toBe(runLength(lesson, 'test'));
     }
+  });
+});
+
+describe('Eintippen und Hören', () => {
+  it('nimmt Romaji mit und ohne lange Vokale und Kana an', () => {
+    const ex = listenNumber(10);
+    for (const ok of ['jū', 'juu', 'ju', 'JU', 'じゅう']) expect(isWriteCorrect(ex, ok)).toBe(true);
+    expect(isWriteCorrect(ex, 'ichi')).toBe(false);
+    expect(isWriteCorrect(ex, '')).toBe(false);
+  });
+
+  it('kennt die zweiten Lesungen von 0, 4, 7 und 9', () => {
+    expect(numberReadings(4)).toEqual(['よん', 'し']);
+    expect(numberReadings(9)).toEqual(['きゅう', 'く']);
+    expect(numberReadings(0)).toEqual(['ゼロ', 'れい']);
+    expect(numberReadings(17)).toEqual(['じゅうなな', 'じゅうしち']);
+    expect(numberReadings(40)).toEqual(['よんじゅう']);
+    for (const ok of ['yon', 'shi', 'si']) expect(isWriteCorrect(listenNumber(4), ok)).toBe(true);
+    expect(isWriteCorrect(listenNumber(4), 'yong')).toBe(false);
+    expect(isWriteCorrect(listenNumber(6), 'roku')).toBe(true);
+    for (const ok of ['kyu', 'kyū', 'ku']) expect(isWriteCorrect(listenNumber(9), ok)).toBe(true);
+  });
+
+  it('prüft Vermutungen für zusammengesetzte Zahlen', () => {
+    expect(isWriteCorrect(guessNumber(23), 'nijuusan')).toBe(true);
+    expect(isWriteCorrect(guessNumber(45), 'yonjugo')).toBe(true);
+    expect(isWriteCorrect(guessNumber(78), 'nanajuuhachi')).toBe(true);
+    expect(isWriteCorrect(guessNumber(99), 'kyuujuukyuu')).toBe(true);
+    expect(isWriteCorrect(guessNumber(99), 'kyujuku')).toBe(true);
   });
 });
