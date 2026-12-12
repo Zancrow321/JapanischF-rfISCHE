@@ -87,6 +87,42 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE review_card ADD COLUMN scheduled_days INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE review_card ADD COLUMN learning_steps INTEGER NOT NULL DEFAULT 0;
   `,
+  // Version 3: Lernstand im Lernbuch
+  `
+  CREATE TABLE lesson_progress (
+    lesson_id TEXT PRIMARY KEY NOT NULL,
+    opened_at INTEGER,
+    best_score REAL,
+    passed_at INTEGER,
+    -- Vokabelliste, in die die Wörter der Lektion übernommen wurden
+    vocab_list_id INTEGER,
+    updated_at INTEGER NOT NULL
+  );
+  `,
+  // Version 4: Fehlerkiste und Übungsprotokoll für Aufgaben ohne Lernkarte
+  `
+  CREATE TABLE mistake (
+    key TEXT PRIMARY KEY NOT NULL,
+    -- Herkunft, z. B. "buch", "dialog", "katakana"
+    source TEXT NOT NULL,
+    -- Lektion oder Dialog, aus dem die Frage stammt
+    origin TEXT,
+    -- Die Aufgabe als JSON (Exercise aus src/book/types.ts)
+    exercise TEXT NOT NULL,
+    -- Richtige Antworten in Folge in der Fehlerkiste; bei 2 fliegt die Frage raus
+    right_streak INTEGER NOT NULL DEFAULT 0,
+    wrong_count INTEGER NOT NULL DEFAULT 1,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE TABLE practice_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    source TEXT NOT NULL,
+    correct INTEGER NOT NULL,
+    at INTEGER NOT NULL
+  );
+  CREATE INDEX practice_log_at ON practice_log (at);
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

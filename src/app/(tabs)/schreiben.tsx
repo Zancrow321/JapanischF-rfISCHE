@@ -1,7 +1,6 @@
-import { PracticeCard } from '@/components/practice-card';
+import { PracticeCard, SectionTitle } from '@/components/practice-card';
 import { Screen } from '@/components/screen';
 import { SelectedChars } from '@/components/selected-chars';
-import { ThemedText } from '@/components/themed-text';
 import { useKanaDue, useKanjiDue } from '@/hooks/use-kana-due';
 import { KANA_WRITE_MODE } from '@/learn/kana-quiz';
 import { KANJI_WRITE_MODE } from '@/learn/kanji-quiz';
@@ -12,22 +11,20 @@ export default function WritingScreen() {
   const kanji = useKanjiDue(KANJI_WRITE_MODE);
   return (
     <Screen>
+      <SectionTitle>Aus dem Kopf schreiben</SectionTitle>
       <PracticeCard
-        title="Kana aus dem Kopf schreiben"
+        title="Kana schreiben"
         href="/uebung/schreiben"
-        emptyHint="Wähle in den Einstellungen Hiragana oder Katakana aus, dann kannst du sie hier schreiben."
+        emptyHint="Noch keine Kana ausgewählt (Einstellungen)."
         {...kana}
       />
       <PracticeCard
-        title="Kanji aus dem Kopf schreiben"
+        title="Kanji schreiben"
         href={{ pathname: '/uebung/schreiben', params: { art: 'kanji' } }}
-        emptyHint="Wähle in den Einstellungen Kanji aus, dann kannst du sie hier schreiben."
+        emptyHint="Noch keine Kanji ausgewählt (Einstellungen)."
         {...kanji}
       />
-      <ThemedText type="small" themeColor="textSecondary">
-        Tippe ein Zeichen an, um es nachzuzeichnen.
-      </ThemedText>
-      <SelectedChars title="Nachzeichnen" mode="nachzeichnen" />
+      <SelectedChars title="Nachzeichnen" hint="Tippe ein Zeichen an, um es mit Strichreihenfolge nachzuzeichnen." mode="nachzeichnen" />
     </Screen>
   );
 }

@@ -24,32 +24,55 @@ export function streakFromDays(days: Set<string>, now: number): number {
   return streak;
 }
 
+/**
+ * Lernserie mit Tagesziel: aufeinanderfolgende Tage, an denen mindestens `goal` Antworten gegeben wurden.
+ * Ist das Ziel heute noch nicht erreicht, zählt die Serie bis gestern.
+ */
+export function goalStreak(counts: Map<string, number>, goal: number, now: number): number {
+  const reached = new Set([...counts].filter(([, n]) => n >= goal).map(([day]) => day));
+  return streakFromDays(reached, now);
+}
+
+/** Mögliche Tagesziele (Antworten pro Tag) */
+export const DAILY_GOALS = [10, 20, 30, 50] as const;
+export const DEFAULT_DAILY_GOAL = 20;
+export const DAILY_GOAL_KEY = 'daily_goal';
+
 export type LearningStats = {
   reviewsToday: number;
   correctToday: number;
+  /** Tage am Stück mit erreichtem Tagesziel */
   streak: number;
   totalReviews: number;
+  goal: number;
 };
 
 export async function getStats(db: SQLiteDatabase, now: number): Promise<LearningStats> {
-  // Die letzten 400 Tage reichen für die Serie.
+  // Die letzten 400 Tage reichen für die Serie. Gezählt werden Lernkarten und Aufgaben ohne Karte
+  // (Lernbuch, Dialoge, Katakana-Wörter).
   const since = now - 400 * 86_400_000;
-  const rows = await db.getAllAsync<{ rating: number; reviewed_at: number }>(
-    'SELECT rating, reviewed_at FROM review_log WHERE reviewed_at >= ?',
+  const rows = await db.getAllAsync<{ ok: number; at: number }>(
+    `SELECT CASE WHEN rating >= 2 THEN 1 ELSE 0 END AS ok, reviewed_at AS at FROM review_log WHERE reviewed_at >= ?
+     UNION ALL SELECT correct AS ok, at FROM practice_log WHERE at >= ?`,
+    since,
     since,
   );
-  const total = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM review_log');
+  const total = await db.getFirstAsync<{ n: number }>(
+    'SELECT (SELECT COUNT(*) FROM review_log) + (SELECT COUNT(*) FROM practice_log) AS n',
+  );
+  const goalRow = await db.getFirstAsync<{ value: string }>('SELECT value FROM settings WHERE key = ?', DAILY_GOAL_KEY);
+  const goal = Number(goalRow?.value) > 0 ? Number(goalRow?.value) : DEFAULT_DAILY_GOAL;
   const today = dayKey(now);
-  const days = new Set<string>();
+  const counts = new Map<string, number>();
   let reviewsToday = 0;
   let correctToday = 0;
   for (const r of rows) {
-    const key = dayKey(r.reviewed_at);
-    days.add(key);
+    const key = dayKey(r.at);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
     if (key === today) {
       reviewsToday++;
-      if (r.rating >= 2) correctToday++;
+      if (r.ok) correctToday++;
     }
   }
-  return { reviewsToday, correctToday, streak: streakFromDays(days, now), totalReviews: total?.n ?? 0 };
+  return { reviewsToday, correctToday, streak: goalStreak(counts, goal, now), totalReviews: total?.n ?? 0, goal };
 }

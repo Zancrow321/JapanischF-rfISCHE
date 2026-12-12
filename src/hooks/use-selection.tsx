@@ -17,6 +17,8 @@ type SelectionContextValue = {
   loaded: boolean;
   toggle: (id: string) => Promise<void>;
   setMany: (ids: string[], on: boolean) => Promise<void>;
+  /** Auswahl neu aus der Datenbank laden, z. B. nach dem Laden einer Sicherung */
+  reload: () => Promise<void>;
 };
 
 const SelectionContext = createContext<SelectionContextValue | null>(null);
@@ -58,7 +60,11 @@ export function SelectionProvider({ children }: PropsWithChildren) {
 
   const toggle = useCallback((id: string) => setMany([id], !active.has(id)), [active, setMany]);
 
-  const value = useMemo(() => ({ active, loaded, toggle, setMany }), [active, loaded, toggle, setMany]);
+  const reload = useCallback(async () => {
+    setActive(await getActiveItemIds(db));
+  }, [db]);
+
+  const value = useMemo(() => ({ active, loaded, toggle, setMany, reload }), [active, loaded, toggle, setMany, reload]);
   return <SelectionContext.Provider value={value}>{children}</SelectionContext.Provider>;
 }
 
