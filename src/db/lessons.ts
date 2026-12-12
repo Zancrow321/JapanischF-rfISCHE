@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import type { BookWord, Lesson, LessonProgress } from '@/book';
 import { vocabFromWord } from '@/book';
 
-import { addWord, createList, getList, getWords } from './vocab';
+import { addWord, createList, getList, getWords, renameList } from './vocab';
 
 type Row = {
   lesson_id: string;
@@ -120,6 +120,12 @@ export async function syncAllBookWords(db: SQLiteDatabase, lessons: Lesson[]): P
       continue;
     }
     for (const w of words) await addWord(db, listId, vocabFromWord(w));
+    // Lektionsnummern können sich verschieben, wenn Lektionen dazukommen: automatisch
+    // vergebene Namen nachziehen, selbst umbenannte Listen bleiben unberührt.
+    const list = await getList(db, listId);
+    if (list && /^Buch \d+: /.test(list.name) && list.name !== lessonListName(l)) {
+      await renameList(db, listId, lessonListName(l));
+    }
     ids.push(listId);
   }
   return ids;

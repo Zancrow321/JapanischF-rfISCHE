@@ -1,4 +1,4 @@
-import type { Block, BookWord, ChoiceExercise, OrderExercise } from './types';
+import type { Block, BookWord, ChoiceExercise, OrderExercise, WriteExercise } from './types';
 
 export { guessNumber, listenNumber } from './numbers';
 
@@ -25,6 +25,24 @@ export const choice = (question: string, options: string[], explain: string, ja?
   options,
   explain,
   ...(ja ? { ja } : null),
+});
+
+/** Hören und mitschreiben: `kana` wird vorgelesen und muss eingetippt werden. */
+export const hearWrite = (kana: string, explain: string): WriteExercise => ({
+  kind: 'write',
+  question: 'Hör zu und schreib das Wort (Romaji oder Kana).',
+  listen: kana,
+  answers: [kana],
+  explain,
+});
+
+/** Hörfrage: `listen` wird vorgelesen, die erste Option ist richtig. */
+export const hear = (question: string, listen: string, options: string[], explain: string): ChoiceExercise => ({
+  kind: 'choice',
+  question,
+  listen,
+  options,
+  explain,
 });
 
 export const order = (

@@ -34,6 +34,21 @@ function seeded(seed = 1) {
 const KNOWN_CHARS = new Set([...ALL_KANA.map((k) => k.id), ...KANJI.map(kanjiItemId)]);
 
 describe('Inhalte des Lernbuchs', () => {
+  it('liest bei Hörfragen nur Kana vor', () => {
+    for (const lesson of ALL_LESSONS) {
+      for (const e of [...lesson.exercises, ...lesson.test]) {
+        if (e.kind === 'order' || !e.listen) continue;
+        expect(e.listen).toMatch(/^[\u3040-\u30ff、]+$/);
+      }
+    }
+  });
+
+  it('liest Telefonnummern Ziffer für Ziffer', () => {
+    const k4 = ALL_LESSONS.find((l) => l.id === 'k4-l3')!;
+    const first = k4.exercises.find((e) => e.kind === 'choice' && e.options[0] === '823-6170');
+    expect(first && first.kind === 'choice' && first.listen).toBe('はちにさんのろくいちななゼロ');
+  });
+
   it('hat eindeutige IDs und fortlaufende Nummern', () => {
     const ids = ALL_LESSONS.map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);

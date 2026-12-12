@@ -1,4 +1,4 @@
-import { choice, ex, hira, kanji, kata, order, text, tip, word } from '../build';
+import { choice, ex, hear, hira, kanji, kata, order, text, tip, word } from '../build';
 import type { Chapter } from '../types';
 
 /**
@@ -12,7 +12,7 @@ export const KAPITEL_2: Chapter = {
   lessons: [
     {
       id: 'k2-l1',
-      number: 5,
+      number: 6,
       title: 'Länder und ～人',
       goal: 'Du kannst Länder nennen, auf einer Karte zeigen und sagen, welche Nationalität jemand hat.',
       sections: [
@@ -40,7 +40,8 @@ export const KAPITEL_2: Chapter = {
           title: 'Kanji: 日本',
           blocks: [
             text('Ein Kanji hat mindestens eine Bedeutung, oft mehrere. Viele Wörter entstehen erst, wenn man mehrere Kanji zusammensetzt. 日 bedeutet „Sonne, Tag“, 本 „Ursprung, Buch“ – zusammen 日本, „Ursprung der Sonne“: Japan.'),
-            tip('日本 liest man meist にほん, feierlich auch にっぽん.'),
+            tip('日本 liest man meist にほん, feierlich auch にっぽん. Bei にっぽん hält man vor dem „p“ kurz die Luft an.'),
+            text('Schreibtipp: 日 hat vier Striche, 本 fünf. Bei beiden kommt der waagerechte Strich vor dem senkrechten, und 日 wird unten mit dem letzten waagerechten Strich geschlossen.'),
           ],
         },
         {
@@ -80,16 +81,22 @@ export const KAPITEL_2: Chapter = {
         word('日本人', 'にほんじん', 'Japaner/in'),
         word('ドイツ人', 'ドイツじん', 'Deutsche/r'),
         word('スイス人', 'スイスじん', 'Schweizer/in'),
+        word('かんこく人', 'かんこくじん', 'Südkoreaner/in'),
         word('人', 'ひと', 'Mensch; Person'),
         word('日本語', 'にほんご', 'Japanisch (Sprache)'),
       ],
-      chars: [...kata('トドイツスズ'), ...kanji('日本人')],
+      chars: [...hira('ちやくぐ'), 'kana:hiragana:しゃ', ...kata('トドイツスズ'), ...kanji('日本人')],
       exercises: [
         choice('Was bedeutet ドイツ人?', ['Deutsche/r', 'Deutschland', 'Japaner/in', 'in Deutschland'], 'Land + 人 = Person aus dem Land.'),
         choice('Wie liest man 人 in 日本人?', ['じん', 'ひと', 'にん', 'と'], 'Als Anhang an ein Land liest man じん.'),
         choice('Du zeigst auf der Karte auf Japan. Was sagst du?', ['日本は ここです。', 'ここは 日本人です。', '日本ですか。', 'ここ、いいですか。'], 'ここ ist ein Nomen: „Japan ist (an diesem Ort) hier.“'),
         choice('Frage: スミスさんは ドイツ人ですか。 Smith kommt aus den USA. Kurze Antwort?', ['いいえ、アメリカ人です。', 'はい、アメリカ人です。', 'いいえ、アメリカです。', 'アメリカ人ですか。'], 'Nur die neue Information plus です.'),
         order('(Ich bin) Schweizer/in.', ['スイス', '人', 'です'], 'Land + 人 + です.', { extra: ['ここ'] }),
+        hear('Welches Zeichen hörst du?', 'ち', ['ち', 'し', 'さ', 'き'], 'ち = chi, し = shi.'),
+        hear('Was hörst du?', 'しゃ', ['しゃ', 'や', 'しや', 'じゃ'], 'しゃ = sha: し mit kleinem ゃ ist eine Silbe.'),
+        hear('Welches Zeichen hörst du?', 'ぐ', ['ぐ', 'く', 'ず', 'ご'], 'ぐ = gu, く = ku.'),
+        choice('Wie schreibt man „Japan“ mit Kanji?', ['日本', '本日', '日人', '人本'], '日 + 本 = Japan.'),
+        order('Meine Mutter ist Südkoreanerin.', ['はは', 'は', 'かんこく人', 'です'], 'はは + は + Land + 人 + です.'),
       ],
       test: [
         choice('Was bedeutet 日本?', ['Japan', 'Japaner/in', 'Deutschland', 'Sonne'], '日本 = Japan.'),
@@ -100,11 +107,14 @@ export const KAPITEL_2: Chapter = {
         choice('Frage: たなかさんは 日本人ですか。 Es stimmt. Was antwortest du?', ['はい、日本人です。', 'いいえ、日本人です。', 'はい、日本です。', '日本人ですか。'], 'はい + die bestätigte Information.'),
         order('Deutschland ist hier.', ['ドイツ', 'は', 'ここ', 'です'], 'Thema ドイツ + は, dann ここです.'),
         order('Ist Herr/Frau Müller Deutsche/r?', ['ミュラーさん', 'は', 'ドイツ人', 'です', 'か'], 'Frage mit か am Ende.'),
+        choice('Wie schreibt man „Deutschland“?', ['ドイツ', 'ドイシ', 'トイツ', 'ドイス'], 'ド-イ-ツ, in Katakana.'),
+        choice('Wie schreibt man かいしゃいん richtig?', ['かいしゃいん', 'かいしやいん', 'かいしゅいん', 'かいさいん'], 'Das ゃ ist klein: しゃ = sha.'),
+        hear('Welches Zeichen hörst du?', 'や', ['や', 'しゃ', 'ち', 'よ'], 'や = ya.'),
       ],
     },
     {
       id: 'k2-l2',
-      number: 6,
+      number: 7,
       title: 'A の B und かた',
       goal: 'Du kannst Nomen mit の verbinden und höflich fragen, woher jemand kommt.',
       sections: [
@@ -165,6 +175,9 @@ export const KAPITEL_2: Chapter = {
         choice('Wie fragst du höflich, ob jemand Japaner/in ist?', ['日本の かたですか。', '日本の 人ですか。', '日本の かたです。', 'かたは 日本ですか。'], 'Höflich fragt man mit の かた.'),
         choice('Jemand fragt dich: ドイツの かたですか。 Du bist Deutsche/r. Was antwortest du?', ['はい、ドイツ人です。', 'はい、ドイツの かたです。', 'いいえ、ドイツ人です。', 'ドイツの かたですか。'], 'Für dich selbst nie かた.'),
         order('ein deutsches Auto', ['ドイツ', 'の', 'くるま'], 'Das Bestimmende zuerst.', { extra: ['は'] }),
+        choice('人 oder の かた? Du fragst höflich.', ['の かた', '人'], 'In der Frage an andere: の かた.', 'ブラウンさんは、イギリス＿＿ですか。'),
+        choice('人 oder の かた? Du antwortest über dich.', ['人', 'の かた'], 'Über sich selbst: 人.', 'はい、イギリス＿＿です。'),
+        choice('人 oder の かた? Du sprichst höflich über jemand Fremdes.', ['の かた', '人'], 'Höflich über andere: の かた.', 'あの…、すみません。かんこく＿＿ですか。'),
       ],
       test: [
         choice('Was bedeutet くるまの かいしゃ?', ['eine Autofirma', 'das Auto der Firma', 'Die Firma ist ein Auto.', 'ein Firmenwagen'], 'くるま bestimmt かいしゃ näher.'),
@@ -175,11 +188,13 @@ export const KAPITEL_2: Chapter = {
         choice('Welche Partikel fehlt?', ['の', 'は', 'か', 'です'], 'Höflich: 東京 + の + かた.', '東京＿＿かたですか。'),
         order('der Name meines Vaters', ['ちち', 'の', 'なまえ'], 'ちち bestimmt なまえ näher.'),
         order('Ähm … Sind Sie Japaner/in?', ['あの…', '日本', 'の', 'かた', 'ですか'], 'あの… vorne, dann die höfliche Frage.'),
+        choice('人 oder の かた?', ['人', 'の かた'], 'In der Antwort über dich selbst: 人.', 'いいえ、ドイツ＿＿です。'),
+        order('Herr Klein ist Ingenieur bei einer Autofirma.', ['クラインさんは', 'くるまの', 'かいしゃの', 'エンジニアです。'], 'Das Bestimmende steht immer vorne, の verbindet.'),
       ],
     },
     {
       id: 'k2-l3',
-      number: 7,
+      number: 8,
       title: 'Wohnen und でも',
       goal: 'Du kannst sagen, wo du wohnst, und zwei Aussagen mit „aber“ verbinden.',
       sections: [
@@ -225,6 +240,8 @@ export const KAPITEL_2: Chapter = {
         choice('Wie fragst du, wo jemand wohnt?', ['どこに すんでいますか。', 'どこは すんでいますか。', 'ここに すんでいますか。', 'どこですか。'], 'どこ + に + すんでいますか.'),
         order('(Ich) wohne in Berlin.', ['ベルリン', 'に', 'すんでいます'], 'Ort + に + すんでいます.', { extra: ['は'] }),
         order('Jetzt wohne ich in Japan.', ['いま', '日本', 'に', 'すんでいます'], 'いま kommt an den Anfang.'),
+        order('Meine Mutter ist Schweizerin. Aber sie wohnt jetzt in Japan.', ['ははは', 'スイス人です。', 'でも、', 'いま', '日本に', 'すんでいます。'], 'Erster Satz, dann でも, いま und der Wohnort.'),
+        order('Ich bin Student/in an einer Universität in Wien.', ['ウィーンの', 'だいがくの', 'がくせいです。'], 'Ort の Universität の Student/in.'),
       ],
       test: [
         choice('Was bedeutet いま?', ['jetzt', 'hier', 'aber', 'wo'], 'いま = jetzt.'),
@@ -235,6 +252,7 @@ export const KAPITEL_2: Chapter = {
         choice('Welche Partikel zeigt den Wohnort?', ['に', 'の', 'は', 'か'], 'Ort + に + すんでいます.'),
         order('Wo wohnen Sie?', ['どこ', 'に', 'すんでいます', 'か'], 'Frage mit か am Ende.'),
         order('Mein Vater ist Japaner. Aber meine Mutter ist Deutsche.', ['ちちは', '日本人です。', 'でも、', 'ははは', 'ドイツ人です。'], 'Zwei Sätze, verbunden mit でも am Anfang des zweiten.'),
+        order('Ich heiße Mori. Ich wohne jetzt in Deutschland.', ['もりです。', 'いま', 'ドイツに', 'すんでいます。'], 'Name, dann いま + Ort に + すんでいます.'),
       ],
     },
   ],

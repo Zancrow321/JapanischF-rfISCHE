@@ -149,6 +149,32 @@ function Feedback({ ok, solution, explain, onNext }: { ok: boolean; solution?: s
   );
 }
 
+/** Liest `text` beim Erscheinen vor; ohne japanische Stimme wird der Text angezeigt. */
+function ListenPrompt({ text }: { text: string }) {
+  const [voice, setVoice] = useState(true);
+  useEffect(() => {
+    let cancelled = false;
+    hasJapaneseVoice().then((v) => {
+      if (cancelled) return;
+      setVoice(v);
+      if (v) speakJapanese(text);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [text]);
+  return (
+    <>
+      <Button variant="secondary" label="🔊 Nochmal anhören" onPress={() => speakJapanese(text)} />
+      {!voice ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          Auf diesem Gerät gibt es keine japanische Stimme. Lies stattdessen: {text}
+        </ThemedText>
+      ) : null}
+    </>
+  );
+}
+
 function ChoiceQuestion({ exercise, onDone }: Props<'choice'>) {
   const [chosen, setChosen] = useState<number | null>(null);
   const answered = chosen !== null;
@@ -157,6 +183,7 @@ function ChoiceQuestion({ exercise, onDone }: Props<'choice'>) {
     <View style={styles.question}>
       <ThemedText type="smallBold">{exercise.source.question}</ThemedText>
       {exercise.source.ja ? <ThemedText style={styles.jaPrompt}>{exercise.source.ja}</ThemedText> : null}
+      {exercise.source.listen ? <ListenPrompt text={exercise.source.listen} /> : null}
       <View style={styles.options}>
         {exercise.options.map((label, i) => (
           <OptionButton
@@ -225,20 +252,7 @@ function WriteQuestion({ exercise, onDone }: Props<'write'>) {
   const ex = exercise.source;
   const [input, setInput] = useState('');
   const [answered, setAnswered] = useState(false);
-  const [voice, setVoice] = useState(true);
   const ok = isWriteCorrect(ex, input);
-
-  useEffect(() => {
-    let cancelled = false;
-    hasJapaneseVoice().then((v) => {
-      if (cancelled) return;
-      setVoice(v);
-      if (v && ex.listen) speakJapanese(ex.listen);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [ex.listen]);
 
   function check() {
     if (!input.trim()) return;
@@ -251,16 +265,7 @@ function WriteQuestion({ exercise, onDone }: Props<'write'>) {
     <View style={styles.question}>
       <ThemedText type="smallBold">{ex.question}</ThemedText>
       {ex.ja ? <ThemedText style={styles.jaPrompt}>{ex.ja}</ThemedText> : null}
-      {ex.listen ? (
-        <>
-          <Button variant="secondary" label="🔊 Nochmal anhören" onPress={() => speakJapanese(ex.listen!)} />
-          {!voice ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              Auf diesem Gerät gibt es keine japanische Stimme. Lies stattdessen: {ex.listen}
-            </ThemedText>
-          ) : null}
-        </>
-      ) : null}
+      {ex.listen ? <ListenPrompt text={ex.listen} /> : null}
       <View style={styles.inputRow}>
         <TextInput
           value={input}

@@ -12,7 +12,7 @@ export const KAPITEL_3: Chapter = {
   lessons: [
     {
       id: 'k3-l1',
-      number: 8,
+      number: 9,
       title: 'じゃないです und ね',
       goal: 'Du kannst etwas verneinen, dich mit ね vergewissern und Berufe wie Zahnarzt oder Bäcker nennen.',
       sections: [
@@ -74,11 +74,8 @@ export const KAPITEL_3: Chapter = {
         word('どうも', 'どうも', 'sehr; aufrichtig'),
         word('どうも すみません', 'どうもすみません', 'Es tut mir sehr leid.'),
         word('おいしゃさん', 'おいしゃさん', 'Arzt/Ärztin (höflich)'),
-        word('は', 'は', 'Zahn'),
         word('はいしゃ', 'はいしゃ', 'Zahnarzt/-ärztin'),
-        word('め', 'め', 'Auge'),
         word('めいしゃ', 'めいしゃ', 'Augenarzt/-ärztin'),
-        word('はな', 'はな', 'Blume'),
         word('はな屋', 'はなや', 'Blumenladen; Blumenhändler/in'),
         word('パン', 'パン', 'Brot'),
         word('パン屋', 'パンや', 'Bäckerei; Bäcker/in'),
@@ -104,7 +101,7 @@ export const KAPITEL_3: Chapter = {
     },
     {
       id: 'k3-l2',
-      number: 9,
+      number: 10,
       title: 'どうぞ よろしく',
       goal: 'Du kannst dich beim ersten Treffen höflich vorstellen und deine Firma nennen.',
       sections: [
@@ -166,7 +163,7 @@ export const KAPITEL_3: Chapter = {
     },
     {
       id: 'k3-l3',
-      number: 10,
+      number: 11,
       title: '～が すきです',
       goal: 'Du kannst sagen und fragen, was du magst und was nicht so sehr.',
       sections: [
@@ -247,7 +244,7 @@ export const KAPITEL_3: Chapter = {
     },
     {
       id: 'k3-l4',
-      number: 11,
+      number: 12,
       title: '日本語で 何ですか',
       goal: 'Du kannst fragen, wie etwas auf Japanisch heißt, und über Hobbys sprechen.',
       sections: [
@@ -306,12 +303,10 @@ export const KAPITEL_3: Chapter = {
         word('ドイツ語', 'ドイツご', 'Deutsch (Sprache)'),
         word('英語', 'えいご', 'Englisch (Sprache)'),
         word('何ですか', 'なんですか', 'Was ist das? / Wie heißt …?'),
-        word('さかな', 'さかな', 'Fisch'),
         word('やさい', 'やさい', 'Gemüse'),
         word('ごはん', 'ごはん', 'gekochter Reis; Mahlzeit'),
         word('しょうゆ', 'しょうゆ', 'Sojasoße'),
         word('せいと', 'せいと', 'Schüler/in; Kursteilnehmer/in'),
-        word('いす', 'いす', 'Stuhl'),
         word('しゅみ', 'しゅみ', 'Hobby'),
         word('どくしょ', 'どくしょ', 'Lesen (von Büchern)'),
         word('じょうば', 'じょうば', 'Reiten'),

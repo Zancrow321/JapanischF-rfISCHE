@@ -1,5 +1,22 @@
-import { choice, ex, guessNumber, kanji, listenNumber, order, text, tip, word } from '../build';
+import { choice, ex, guessNumber, hear, kanji, listenNumber, order, text, tip, word } from '../build';
+import { japaneseNumber } from '../numbers';
 import type { Chapter } from '../types';
+
+/** Telefonnummer Ziffer für Ziffer vorlesen, der Bindestrich wird zu の. */
+function phone(number: string) {
+  return number
+    .split('-')
+    .map((part) => [...part].map((d) => japaneseNumber(Number(d)).kana).join(''))
+    .join('の');
+}
+
+/** Hörfrage zu einer Telefonnummer; die erste Option ist richtig. */
+const hearPhone = (options: string[]) =>
+  hear('Welche Telefonnummer hörst du?', phone(options[0]), options, `Richtig ist ${options[0]}. Jede Ziffer einzeln, der Strich klingt wie の.`);
+
+/** Zwei Zahlen hören und das richtige Paar wählen. */
+const hearPair = (a: number, b: number, options: string[]) =>
+  hear('Du hörst zwei Zahlen. Welche sind es?', `${japaneseNumber(a).kana}、${japaneseNumber(b).kana}`, [`${a} und ${b}`, ...options], `${japaneseNumber(a).kana} = ${a}, ${japaneseNumber(b).kana} = ${b}.`);
 
 /** Kapitel 4: Zahlen von 0 bis 100. Die Zufallsfragen decken alle Zahlen ab (siehe numbers.ts). */
 export const KAPITEL_4: Chapter = {
@@ -9,7 +26,7 @@ export const KAPITEL_4: Chapter = {
   lessons: [
     {
       id: 'k4-l1',
-      number: 12,
+      number: 13,
       title: 'Zahlen von 0 bis 10',
       goal: 'Du kannst von 0 bis 10 zählen und die Kanji dafür lesen.',
       sections: [
@@ -71,7 +88,7 @@ export const KAPITEL_4: Chapter = {
     },
     {
       id: 'k4-l2',
-      number: 13,
+      number: 14,
       title: 'Zahlen von 11 bis 99',
       goal: 'Du kannst jede Zahl bis 99 sagen, lesen und schreiben.',
       sections: [
@@ -141,7 +158,7 @@ export const KAPITEL_4: Chapter = {
     },
     {
       id: 'k4-l3',
-      number: 14,
+      number: 15,
       title: '100 und Zahlen im Alltag',
       goal: 'Du kannst bis 100 zählen, Preise nennen und nach einer Telefonnummer fragen.',
       sections: [
@@ -182,6 +199,11 @@ export const KAPITEL_4: Chapter = {
         choice('Wie sagt man 100?', ['ひゃく', 'じゅうじゅう', 'いちひゃく', 'ひゃくいち'], '100 = ひゃく.'),
         choice('Wie spricht man den Bindestrich in einer Telefonnummer?', ['の', 'は', 'か', 'に'], 'Der Bindestrich wird zu の.'),
         order('Das kostet 100 Yen.', ['ひゃく', 'えん', 'です'], 'Zahl + えん + です.', { extra: ['か'] }),
+        hearPhone(['823-6170', '823-1670', '832-6170', '823-6107']),
+        hearPhone(['0471-58-29', '0417-58-29', '0471-85-29', '0471-58-92']),
+        hearPair(16, 60, ['60 und 16', '16 und 66', '6 und 16']),
+        hearPair(47, 74, ['44 und 77', '47 und 77', '74 und 47']),
+        hearPair(29, 92, ['92 und 29', '29 und 99', '22 und 92']),
       ],
       test: [
         choice('Was bedeutet 百?', ['hundert', 'zehn', 'tausend', 'eins'], '百 = ひゃく = 100.'),
@@ -189,6 +211,8 @@ export const KAPITEL_4: Chapter = {
         choice('Wie liest man Telefonnummern?', ['Ziffer für Ziffer', 'als ganze Zahl', 'nur mit Kanji', 'rückwärts'], 'Jede Ziffer einzeln.'),
         choice('Was bedeutet でんわばんごう?', ['Telefonnummer', 'Telefon', 'Hausnummer', 'Preis'], 'でんわ = Telefon, ばんごう = Nummer.'),
         order('Wie ist Ihre Telefonnummer?', ['でんわばんごう', 'は', 'なんばん', 'ですか'], 'Thema + は + なんばんですか.'),
+        hearPhone(['356-9014', '365-9014', '356-9041', '536-9014']),
+        hearPair(38, 83, ['83 und 38', '38 und 88', '33 und 83']),
       ],
       numbers: { range: [1, 100], practice: 12, test: 6 },
     },

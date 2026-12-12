@@ -40,6 +40,8 @@ export type ChoiceExercise = {
   question: string;
   /** Japanischer Satz zur Frage; „＿＿“ markiert eine Lücke */
   ja?: string;
+  /** Kana, die vorgelesen werden (Hörübung: Gehörtes auswählen) */
+  listen?: string;
   options: string[];
   explain: string;
 };
