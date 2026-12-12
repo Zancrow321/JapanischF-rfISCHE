@@ -1,6 +1,7 @@
 import { KAPITEL_1 } from './chapters/kapitel-1';
 import { KAPITEL_2 } from './chapters/kapitel-2';
 import { KAPITEL_3 } from './chapters/kapitel-3';
+import { KAPITEL_4 } from './chapters/kapitel-4';
 import { answerKey } from '@/lib/romaji';
 
 import { numberExercises } from './numbers';
@@ -12,7 +13,7 @@ export { guessNumber, japaneseNumber, listenNumber, numberExercises, numberReadi
 export { shuffle };
 
 /** Alle Kapitel in Buchreihenfolge. Neue Kapitel hier anhängen. */
-export const BOOK: Chapter[] = [KAPITEL_1, KAPITEL_2, KAPITEL_3];
+export const BOOK: Chapter[] = [KAPITEL_1, KAPITEL_2, KAPITEL_3, KAPITEL_4];
 
 export const ALL_LESSONS: Lesson[] = BOOK.flatMap((c) => c.lessons);
 
