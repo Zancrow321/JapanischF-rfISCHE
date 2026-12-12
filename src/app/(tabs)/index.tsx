@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { recommendedLesson } from '@/book';
 import { Button } from '@/components/button';
-import { PracticeCard } from '@/components/practice-card';
+import { PracticeCard, SectionTitle } from '@/components/practice-card';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -31,48 +31,17 @@ export default function StartScreen() {
   const kanaActive = ALL_KANA.filter((k) => active.has(k.id)).length;
   const kanjiActive = KANJI.filter((k) => active.has(kanjiItemId(k))).length;
 
+  const anySelected = readDue.selected > 0 || kanjiDue.selected > 0;
+
   return (
     <Screen>
-      <ThemedText type="title" style={{ color: theme.accent }}>
-        日本語
-      </ThemedText>
-      <ThemedText>Dein Begleiter zum Japanischunterricht.</ThemedText>
+      <View style={styles.header}>
+        <ThemedText style={[styles.logo, { color: theme.accent }]}>日本語</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary" style={styles.tagline}>
+          Dein Begleiter zum Japanischunterricht
+        </ThemedText>
+      </View>
 
-      {nextLesson ? (
-        <View style={[styles.card, windowStyle(theme, theme.accentSoft)]}>
-          <ThemedText type="smallBold">Lernbuch</ThemedText>
-          <ThemedText>
-            Lektion {nextLesson.number}: {nextLesson.title}
-          </ThemedText>
-          <Button
-            label={book.progress.get(nextLesson.id)?.openedAt ? 'Weiterlernen' : 'Lektion starten'}
-            onPress={() => router.push({ pathname: '/buch/[id]', params: { id: nextLesson.id } })}
-          />
-        </View>
-      ) : null}
-
-      {readDue.selected > 0 || kanjiDue.selected === 0 ? (
-        <PracticeCard
-          title="Kana lesen"
-          href="/uebung/kana"
-          emptyHint="Wähle in den Einstellungen die Zeichen aus, die du gerade lernst."
-          {...readDue}
-        />
-      ) : null}
-      {readDue.selected > 0 ? (
-        <PracticeCard title="Kana schreiben" href="/uebung/schreiben" emptyHint="" {...writeDue} />
-      ) : null}
-      {kanjiDue.selected > 0 ? (
-        <PracticeCard title="Kanji" href="/uebung/kanji" emptyHint="" {...kanjiDue} />
-      ) : null}
-      <PracticeCard
-        title="Vokabeln"
-        href={{ pathname: '/uebung/vokabeln', params: { richtung: 'de-ja' } }}
-        emptyHint="Lege im Tab Vokabeln eine Liste an, dann kannst du hier üben."
-        {...vocab.deJa}
-      />
-
-      <ThemedText type="smallBold">Dein Fortschritt</ThemedText>
       <View style={styles.statsRow}>
         <Stat label="Lernserie" value={stats ? `${stats.streak} ${stats.streak === 1 ? 'Tag' : 'Tage'}` : '–'} />
         <Stat label="Heute geübt" value={stats ? String(stats.reviewsToday) : '–'} />
@@ -81,14 +50,49 @@ export default function StartScreen() {
           value={stats && stats.reviewsToday > 0 ? `${Math.round((stats.correctToday / stats.reviewsToday) * 100)} %` : '–'}
         />
       </View>
-      <View style={[styles.card, windowStyle(theme, theme.backgroundElement)]}>
-        <ThemedText type="small">
-          Ausgewählt: {kanaActive} von {ALL_KANA.length} Kana, {kanjiActive} von {KANJI.length} Kanji
-        </ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          Insgesamt {stats?.totalReviews ?? 0} Antworten gegeben
-        </ThemedText>
-      </View>
+
+      {nextLesson ? (
+        <>
+          <SectionTitle>Weiterlernen</SectionTitle>
+          <View style={[styles.card, windowStyle(theme, theme.accentSoft)]}>
+            <ThemedText type="small" themeColor="textSecondary">
+              Lernbuch · Lektion {nextLesson.number}
+            </ThemedText>
+            <ThemedText type="smallBold">{nextLesson.title}</ThemedText>
+            <Button
+              label={book.progress.get(nextLesson.id)?.openedAt ? 'Weiterlernen' : 'Lektion starten'}
+              onPress={() => router.push({ pathname: '/buch/[id]', params: { id: nextLesson.id } })}
+            />
+          </View>
+        </>
+      ) : null}
+
+      <SectionTitle>Heute üben</SectionTitle>
+      <PracticeCard
+        title="Vokabeln"
+        href={{ pathname: '/uebung/vokabeln', params: { richtung: 'de-ja' } }}
+        emptyHint="Im Tab Vokabeln oder im Buch eine Liste anlegen."
+        {...vocab.deJa}
+      />
+      {anySelected ? (
+        <>
+          {readDue.selected > 0 ? <PracticeCard title="Kana lesen" href="/uebung/kana" emptyHint="" {...readDue} /> : null}
+          {readDue.selected > 0 ? (
+            <PracticeCard title="Kana schreiben" href="/uebung/schreiben" emptyHint="" {...writeDue} />
+          ) : null}
+          {kanjiDue.selected > 0 ? <PracticeCard title="Kanji" href="/uebung/kanji" emptyHint="" {...kanjiDue} /> : null}
+        </>
+      ) : (
+        <PracticeCard
+          title="Schriftzeichen"
+          href="/einstellungen"
+          emptyHint="Wähle in den Einstellungen die Zeichen aus, die du gerade lernst."
+          {...readDue}
+        />
+      )}
+      <ThemedText type="small" themeColor="textSecondary" style={styles.footer}>
+        Ausgewählt: {kanaActive} Kana, {kanjiActive} Kanji · {stats?.totalReviews ?? 0} Antworten insgesamt
+      </ThemedText>
     </Screen>
   );
 }
@@ -106,8 +110,12 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.three, flexWrap: 'wrap' },
+  logo: { fontSize: 32, lineHeight: 42, fontWeight: 700 },
+  tagline: { flexShrink: 1 },
+  footer: { textAlign: 'center', marginTop: Spacing.two },
   card: { borderRadius: Spacing.three, padding: Spacing.three, gap: Spacing.one },
   statsRow: { flexDirection: 'row', gap: Spacing.two },
-  stat: { flex: 1, borderRadius: Spacing.three, padding: Spacing.three, alignItems: 'center', gap: Spacing.one },
-  statValue: { fontSize: 22, lineHeight: 28, fontWeight: 700 },
+  stat: { flex: 1, borderRadius: Spacing.three, paddingVertical: Spacing.two, paddingHorizontal: Spacing.one, alignItems: 'center', gap: 2 },
+  statValue: { fontSize: 20, lineHeight: 26, fontWeight: 700 },
 });

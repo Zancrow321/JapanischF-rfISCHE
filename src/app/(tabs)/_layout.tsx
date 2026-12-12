@@ -44,7 +44,7 @@ export default function TabLayout() {
       />
       <Tabs.Screen
         name="einstellungen"
-        options={{ title: 'Einstellungen', tabBarIcon: ({ color }) => <TabIcon glyph="⚙" color={color} /> }}
+        options={{ title: 'Einstellungen', tabBarLabel: 'Optionen', tabBarIcon: ({ color }) => <TabIcon glyph="⚙" color={color} /> }}
       />
     </Tabs>
   );

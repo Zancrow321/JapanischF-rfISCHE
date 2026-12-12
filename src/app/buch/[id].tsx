@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { findLesson, nextLesson, runLength, type LessonProgress } from '@/book';
-import { BlockView } from '@/components/book';
+import { BlockView, Fold } from '@/components/book';
 import { Button } from '@/components/button';
 import { CharTile } from '@/components/char-tile';
 import { Screen } from '@/components/screen';
@@ -28,11 +28,13 @@ export default function LessonScreen() {
   const lesson = findLesson(id ?? '');
   const db = useSQLiteContext();
   const theme = useTheme();
-  const { active, toggle, setMany } = useSelection();
+  const { active, toggle: toggleChar, setMany } = useSelection();
   const [romaji, setRomaji] = useState(true);
   const [progress, setProgress] = useState<LessonProgress | null>(null);
   const [listId, setListId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Aufgeklappte Kästen: Abschnitte als Nummer, dazu „woerter“ und „zeichen“. Anfangs nur der erste Abschnitt. */
+  const [open, setOpen] = useState<Set<string>>(() => new Set(['0']));
 
   useEffect(() => {
     getSetting(db, ROMAJI_KEY).then((v) => setRomaji(v !== '0'));
@@ -88,39 +90,65 @@ export default function LessonScreen() {
   const startRun = (teil: 'uebung' | 'test') =>
     router.push({ pathname: '/buch/uebung', params: { id: lesson.id, teil } });
 
+  const toggle = (key: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  const allKeys = [...lesson.sections.map((_, i) => String(i)), 'woerter', ...(lesson.chars.length ? ['zeichen'] : [])];
+  const allOpen = allKeys.every((k) => open.has(k));
+
   return (
     <Screen>
       <Stack.Screen options={{ title: `Lektion ${lesson.number}` }} />
       <ThemedText style={styles.title}>{lesson.title}</ThemedText>
       <ThemedText themeColor="textSecondary">{lesson.goal}</ThemedText>
-      {passed ? (
-        <ThemedText type="small" style={{ color: theme.success }}>
-          ✓ Abgeschlossen · bester Test {Math.round((progress?.bestScore ?? 0) * 100)} %
-        </ThemedText>
-      ) : null}
 
-      <View style={styles.switchRow}>
-        <ThemedText type="small">Romaji anzeigen</ThemedText>
-        <Switch value={romaji} onValueChange={changeRomaji} />
+      <View style={[styles.practice, windowStyle(theme, theme.accentSoft)]}>
+        {passed ? (
+          <ThemedText type="small" style={{ color: theme.success }}>
+            ✓ Abgeschlossen · bester Test {Math.round((progress?.bestScore ?? 0) * 100)} %
+          </ThemedText>
+        ) : (
+          <ThemedText type="small" themeColor="textSecondary">
+            Erst lesen, dann üben. Ab 80 % im Test ist die Lektion geschafft.
+          </ThemedText>
+        )}
+        <View style={styles.practiceButtons}>
+          <View style={styles.flex}>
+            <Button label={`Üben (${runLength(lesson, 'uebung')})`} onPress={() => startRun('uebung')} />
+          </View>
+          <View style={styles.flex}>
+            <Button variant="secondary" label={`Test (${runLength(lesson, 'test')})`} onPress={() => startRun('test')} />
+          </View>
+        </View>
       </View>
-      <ThemedText type="small" themeColor="textSecondary">
-        Tippe auf einen japanischen Satz, um ihn zu hören.
-      </ThemedText>
+
+      <View style={styles.toolbar}>
+        <Pressable accessibilityRole="button" onPress={() => setOpen(allOpen ? new Set() : new Set(allKeys))}>
+          <ThemedText type="small" style={{ color: theme.accent }}>
+            {allOpen ? 'Alle zuklappen' : 'Alle aufklappen'}
+          </ThemedText>
+        </Pressable>
+        <View style={styles.switchRow}>
+          <ThemedText type="small">Romaji</ThemedText>
+          <Switch value={romaji} onValueChange={changeRomaji} />
+        </View>
+      </View>
 
       {lesson.sections.map((section, i) => (
-        <View key={i} style={[styles.section, windowStyle(theme)]}>
-          <ThemedText type="smallBold" style={{ color: theme.accent }}>
-            {i + 1}. {section.title}
-          </ThemedText>
+        <Fold key={i} title={`${i + 1}. ${section.title}`} open={open.has(String(i))} onToggle={() => toggle(String(i))}>
           {section.blocks.map((block, j) => (
             <BlockView key={j} block={block} romaji={romaji} />
           ))}
-        </View>
+        </Fold>
       ))}
 
-      <View style={[styles.section, windowStyle(theme)]}>
-        <ThemedText type="smallBold" style={{ color: theme.accent }}>
-          Neue Wörter
+      <Fold title="Neue Wörter" meta={String(lesson.words.length)} open={open.has('woerter')} onToggle={() => toggle('woerter')}>
+        <ThemedText type="small" themeColor="textSecondary">
+          Tippe ein Wort an, um es zu hören.
         </ThemedText>
         {lesson.words.map((w) => (
           <Pressable
@@ -155,13 +183,14 @@ export default function LessonScreen() {
         ) : (
           <Button label="In den Vokabeltrainer übernehmen" onPress={importWords} disabled={busy} />
         )}
-      </View>
+      </Fold>
 
       {lesson.chars.length > 0 ? (
-        <View style={[styles.section, windowStyle(theme)]}>
-          <ThemedText type="smallBold" style={{ color: theme.accent }}>
-            Neue Zeichen
-          </ThemedText>
+        <Fold
+          title="Zeichen auswählen"
+          meta={`${lesson.chars.filter((c) => active.has(c)).length}/${lesson.chars.length} gewählt`}
+          open={open.has('zeichen')}
+          onToggle={() => toggle('zeichen')}>
           <ThemedText type="small" themeColor="textSecondary">
             Markierte Zeichen kommen in die Abfrage und ins Schreiben. Lang drücken öffnet die Zeichenseite.
           </ThemedText>
@@ -171,7 +200,7 @@ export default function LessonScreen() {
                 key={c}
                 char={charOf(c)}
                 active={active.has(c)}
-                onPress={() => toggle(c)}
+                onPress={() => toggleChar(c)}
                 onLongPress={() => router.push(charHref(charOf(c)))}
               />
             ))}
@@ -179,21 +208,8 @@ export default function LessonScreen() {
           {!allCharsActive ? (
             <Button variant="secondary" label="Alle zum Lernen auswählen" onPress={() => setMany(lesson.chars, true)} />
           ) : null}
-        </View>
+        </Fold>
       ) : null}
-
-      <View style={[styles.section, windowStyle(theme, theme.accentSoft)]}>
-        <ThemedText type="smallBold">Üben</ThemedText>
-        <Button label={`Übungen und Wörter (${runLength(lesson, 'uebung')})`} onPress={() => startRun('uebung')} />
-        <Button
-          variant="secondary"
-          label={`Abschlusstest (${runLength(lesson, 'test')} Fragen)`}
-          onPress={() => startRun('test')}
-        />
-        <ThemedText type="small" themeColor="textSecondary">
-          Ab 80 % richtigen Antworten ist die Lektion abgeschlossen.
-        </ThemedText>
-      </View>
 
       {next ? (
         <Button
@@ -208,8 +224,11 @@ export default function LessonScreen() {
 
 const styles = StyleSheet.create({
   title: { fontSize: 26, lineHeight: 34, fontWeight: 700 },
-  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  section: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.three },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  practice: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.two },
+  practiceButtons: { flexDirection: 'row', gap: Spacing.two },
+  flex: { flex: 1 },
   wordRow: {
     flexDirection: 'row',
     alignItems: 'center',

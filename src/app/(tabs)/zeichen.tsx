@@ -1,7 +1,6 @@
-import { PracticeCard } from '@/components/practice-card';
+import { PracticeCard, SectionTitle } from '@/components/practice-card';
 import { Screen } from '@/components/screen';
 import { SelectedChars } from '@/components/selected-chars';
-import { ThemedText } from '@/components/themed-text';
 import { useKanaDue, useKanjiDue } from '@/hooks/use-kana-due';
 import { KANJI_MODE } from '@/learn/kanji-quiz';
 
@@ -11,22 +10,20 @@ export default function CharactersScreen() {
   const kanji = useKanjiDue(KANJI_MODE);
   return (
     <Screen>
+      <SectionTitle>Lesen üben</SectionTitle>
       <PracticeCard
-        title="Kana lesen üben"
+        title="Kana lesen"
         href="/uebung/kana"
-        emptyHint="Wähle in den Einstellungen Hiragana oder Katakana aus, dann kannst du sie hier üben."
+        emptyHint="Noch keine Kana ausgewählt (Einstellungen)."
         {...kana}
       />
       <PracticeCard
-        title="Kanji üben: Bedeutung und Lesung"
+        title="Kanji: Bedeutung und Lesung"
         href="/uebung/kanji"
-        emptyHint="Wähle in den Einstellungen Kanji aus, dann kannst du sie hier üben."
+        emptyHint="Noch keine Kanji ausgewählt (Einstellungen)."
         {...kanji}
       />
-      <ThemedText type="small" themeColor="textSecondary">
-        Tippe ein Zeichen an, um Lesung, Bedeutung, Aussprache, Strichreihenfolge und Beispielwörter zu sehen.
-      </ThemedText>
-      <SelectedChars title="Deine Schriftzeichen" />
+      <SelectedChars title="Deine Zeichen" hint="Tippe ein Zeichen an: Lesung, Bedeutung, Strichreihenfolge und Beispiele." />
     </Screen>
   );
 }

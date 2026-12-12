@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { japaneseNumber, type Block, type Example } from '@/book';
@@ -8,6 +9,50 @@ import { speakJapanese } from '@/lib/speech';
 
 /** Japanischer Text ohne Hinweise wie „…“ zum Vorlesen. */
 const forSpeech = (ja: string) => ja.replace(/…/g, '、');
+
+/**
+ * Aufklappbarer Kasten: Die Kopfzeile ist immer sichtbar, der Inhalt nur aufgeklappt.
+ * Hält Buch-Tab und Lektionsseiten übersichtlich.
+ */
+export function Fold({
+  title,
+  meta,
+  open,
+  onToggle,
+  children,
+  tint,
+}: {
+  title: string;
+  /** Kurzinfo rechts in der Kopfzeile, z. B. „2/5“ */
+  meta?: string;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+  tint?: string;
+}) {
+  const theme = useTheme();
+  return (
+    <View style={[styles.fold, windowStyle(theme, tint)]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${title}${meta ? `, ${meta}` : ''}. ${open ? 'Zuklappen' : 'Aufklappen'}`}
+        onPress={onToggle}
+        style={({ pressed }) => [styles.foldHead, { opacity: pressed ? 0.6 : 1 }]}>
+        <ThemedText type="smallBold" style={[styles.foldTitle, { color: theme.accent }]}>
+          {title}
+        </ThemedText>
+        {meta ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            {meta}
+          </ThemedText>
+        ) : null}
+        <ThemedText themeColor="textSecondary">{open ? '▴' : '▾'}</ThemedText>
+      </Pressable>
+      {open ? <View style={styles.foldBody}>{children}</View> : null}
+    </View>
+  );
+}
 
 /** Beispielsatz: Tipp darauf liest ihn vor. */
 export function ExampleView({ example, romaji }: { example: Example; romaji: boolean }) {
@@ -132,6 +177,10 @@ export function Tile({ label, onPress, disabled }: { label: string; onPress: () 
 }
 
 const styles = StyleSheet.create({
+  fold: { borderRadius: Spacing.three, overflow: 'hidden' },
+  foldHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, padding: Spacing.three },
+  foldTitle: { flex: 1 },
+  foldBody: { paddingHorizontal: Spacing.three, paddingBottom: Spacing.three, gap: Spacing.three },
   example: { borderLeftWidth: 3, paddingLeft: Spacing.three, paddingVertical: Spacing.one, gap: 2 },
   exampleTop: { flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.two },
   ja: { fontSize: 20, lineHeight: 30, flexShrink: 1 },

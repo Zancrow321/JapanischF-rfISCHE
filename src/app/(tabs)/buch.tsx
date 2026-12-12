@@ -3,8 +3,10 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ALL_LESSONS, BOOK, chapterDone, recommendedLesson, type Lesson, type LessonProgress } from '@/book';
+import { ALL_LESSONS, BOOK, chapterDone, chapterOf, recommendedLesson, type Lesson, type LessonProgress } from '@/book';
+import { Fold } from '@/components/book';
 import { Button } from '@/components/button';
+import { SectionTitle } from '@/components/practice-card';
 import { ProgressBar } from '@/components/quiz';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -22,20 +24,26 @@ export default function BookScreen() {
   const theme = useTheme();
   const { progress } = useBookProgress();
   const next = recommendedLesson(progress);
+  /** Aufgeklappte Kapitel; anfangs nur das mit der empfohlenen Lektion */
+  const [open, setOpen] = useState<Set<string> | null>(null);
+  const current = next ? chapterOf(next)?.id : undefined;
+  const isOpen = (id: string) => (open ? open.has(id) : id === current);
+  const toggle = (id: string) => {
+    const nextOpen = new Set(BOOK.filter((c) => isOpen(c.id)).map((c) => c.id));
+    if (nextOpen.has(id)) nextOpen.delete(id);
+    else nextOpen.add(id);
+    setOpen(nextOpen);
+  };
 
   return (
     <Screen>
-      <ThemedText>
-        Lerne Schritt für Schritt: Jede Lektion erklärt ein Thema, hat Übungen und einen kurzen Abschlusstest.
-      </ThemedText>
-
       <View style={[styles.card, windowStyle(theme, theme.accentSoft)]}>
         {next ? (
           <>
-            <ThemedText type="smallBold">Als Nächstes</ThemedText>
-            <ThemedText>
-              Lektion {next.number}: {next.title}
+            <ThemedText type="small" themeColor="textSecondary">
+              Als Nächstes · Lektion {next.number}
             </ThemedText>
+            <ThemedText type="smallBold">{next.title}</ThemedText>
             <Button label={progress.get(next.id)?.openedAt ? 'Weiterlernen' : 'Lektion starten'} onPress={() => openLesson(next)} />
           </>
         ) : (
@@ -43,19 +51,16 @@ export default function BookScreen() {
         )}
       </View>
 
-      <BookWordsCard />
-
+      <SectionTitle hint="Jede Lektion: Erklärung, Übungen und ein kurzer Abschlusstest.">Kapitel</SectionTitle>
       {BOOK.map((chapter) => {
         const done = chapterDone(chapter, progress);
         return (
-          <View key={chapter.id} style={styles.chapter}>
-            <ThemedText type="smallBold" style={{ color: theme.accent }}>
-              Kapitel {chapter.number}
-            </ThemedText>
-            <ThemedText style={styles.chapterTitle}>{chapter.title}</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              {done} von {chapter.lessons.length} Lektionen abgeschlossen
-            </ThemedText>
+          <Fold
+            key={chapter.id}
+            title={`${chapter.number}. ${chapter.title}`}
+            meta={`${done}/${chapter.lessons.length}`}
+            open={isOpen(chapter.id)}
+            onToggle={() => toggle(chapter.id)}>
             <ProgressBar value={done / chapter.lessons.length} />
             {chapter.lessons.map((lesson) => (
               <LessonRow
@@ -65,9 +70,11 @@ export default function BookScreen() {
                 recommended={lesson === next}
               />
             ))}
-          </View>
+          </Fold>
         );
       })}
+
+      <BookWordsCard />
     </Screen>
   );
 }
@@ -110,15 +117,14 @@ function BookWordsCard() {
       <ThemedText type="smallBold">Vokabeln aus dem Buch</ThemedText>
       {missing === 0 ? (
         <ThemedText type="small" style={{ color: theme.success }}>
-          ✓ Alle {total} Wörter sind im Vokabeltrainer (eine Liste pro Lektion).
+          ✓ Alle {total} Wörter sind im Vokabeltrainer.
         </ThemedText>
       ) : (
         <>
           <ThemedText type="small" themeColor="textSecondary">
-            {missing} von {total} Wörtern fehlen noch im Vokabeltrainer. Ein Tipp legt für jede Lektion eine Liste an
-            und schaltet sie zum Lernen an.
+            {missing} von {total} Wörtern fehlen noch. Pro Lektion entsteht eine Liste.
           </ThemedText>
-          <Button label="Alle Buch-Wörter übernehmen" onPress={syncAll} disabled={busy} />
+          <Button variant="secondary" label="Alle Buch-Wörter übernehmen" onPress={syncAll} disabled={busy} />
         </>
       )}
     </View>
@@ -129,11 +135,11 @@ function LessonRow({ lesson, progress, recommended }: { lesson: Lesson; progress
   const theme = useTheme();
   const passed = !!progress?.passedAt;
   const status = passed
-    ? `Abgeschlossen · bester Test ${Math.round((progress?.bestScore ?? 0) * 100)} %`
+    ? `Abgeschlossen · ${Math.round((progress?.bestScore ?? 0) * 100)} %`
     : recommended
       ? 'Empfohlen'
       : progress?.bestScore != null
-        ? `Test noch nicht bestanden · ${Math.round(progress.bestScore * 100)} %`
+        ? `Test: ${Math.round(progress.bestScore * 100)} %, noch nicht bestanden`
         : progress?.openedAt
           ? 'Begonnen'
           : null;
@@ -144,7 +150,7 @@ function LessonRow({ lesson, progress, recommended }: { lesson: Lesson; progress
       onPress={() => openLesson(lesson)}
       style={({ pressed }) => [
         styles.row,
-        windowStyle(theme),
+        { backgroundColor: theme.background, borderColor: theme.border },
         recommended && { borderColor: theme.accent, borderWidth: 2 },
         { opacity: pressed ? 0.7 : 1 },
       ]}>
@@ -159,28 +165,26 @@ function LessonRow({ lesson, progress, recommended }: { lesson: Lesson; progress
       </View>
       <View style={styles.rowText}>
         <ThemedText type="smallBold">{lesson.title}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {lesson.goal}
-        </ThemedText>
         {status ? (
           <ThemedText type="small" style={{ color: passed ? theme.success : theme.accent }}>
             {status}
           </ThemedText>
         ) : null}
       </View>
+      <ThemedText themeColor="textSecondary">›</ThemedText>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.two },
-  chapter: { gap: Spacing.two, marginTop: Spacing.two },
-  chapterTitle: { fontSize: 22, lineHeight: 30, fontWeight: 700 },
   row: {
     flexDirection: 'row',
     gap: Spacing.three,
-    padding: Spacing.three,
-    borderRadius: Spacing.three,
+    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.two,
+    borderRadius: Spacing.two,
+    borderWidth: 1,
     alignItems: 'center',
   },
   badge: {
