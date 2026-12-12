@@ -11,6 +11,7 @@ import type { BookWord, Chapter, ChoiceExercise, Exercise, Lesson, OrderExercise
 export type * from './types';
 export { guessNumber, japaneseNumber, listenNumber, numberExercises, numberReadings, type JapaneseNumber } from './numbers';
 export { shuffle };
+export { DIALOGS, dialogSteps, dialogsFor, findDialog, type Dialog, type DialogLine, type DialogStep } from './dialogs';
 
 /** Alle Kapitel in Buchreihenfolge. Neue Kapitel hier anhängen. */
 export const BOOK: Chapter[] = [KAPITEL_1, KAPITEL_2, KAPITEL_3, KAPITEL_4];

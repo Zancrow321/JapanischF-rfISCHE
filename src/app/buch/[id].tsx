@@ -3,7 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
-import { findLesson, nextLesson, runLength, type LessonProgress } from '@/book';
+import { dialogsFor, findLesson, nextLesson, runLength, type LessonProgress } from '@/book';
 import { BlockView, Fold } from '@/components/book';
 import { Button } from '@/components/button';
 import { CharTile } from '@/components/char-tile';
@@ -124,6 +124,14 @@ export default function LessonScreen() {
             <Button variant="secondary" label={`Test (${runLength(lesson, 'test')})`} onPress={() => startRun('test')} />
           </View>
         </View>
+        {dialogsFor(lesson.id).map((d) => (
+          <Button
+            key={d.id}
+            variant="secondary"
+            label={`Dialog üben: ${d.title}`}
+            onPress={() => router.push({ pathname: '/buch/dialog', params: { id: d.id } })}
+          />
+        ))}
       </View>
 
       <View style={styles.toolbar}>

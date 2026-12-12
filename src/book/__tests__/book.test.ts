@@ -5,6 +5,9 @@ import {
   ALL_LESSONS,
   BOOK,
   buildRun,
+  DIALOGS,
+  dialogSteps,
+  findLesson,
   isOrderCorrect,
   isPassed,
   isWriteCorrect,
@@ -252,5 +255,39 @@ describe('Eintippen und Hören', () => {
     expect(isWriteCorrect(guessNumber(78), 'nanajuuhachi')).toBe(true);
     expect(isWriteCorrect(guessNumber(99), 'kyuujuukyuu')).toBe(true);
     expect(isWriteCorrect(guessNumber(99), 'kyujuku')).toBe(true);
+  });
+});
+
+describe('Dialog-Training', () => {
+  it('gehört zu vorhandenen Lektionen und hat eindeutige IDs', () => {
+    const ids = DIALOGS.map((d) => d.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const d of DIALOGS) expect(findLesson(d.lessonId)).toBeDefined();
+  });
+
+  it('lässt beide Rollen etwas sagen und kann alles vorlesen', () => {
+    for (const d of DIALOGS) {
+      expect(d.lines.some((l) => l.role === 0)).toBe(true);
+      expect(d.lines.some((l) => l.role === 1)).toBe(true);
+      for (const l of d.lines) {
+        const spoken = l.kana ?? l.ja;
+        // Vorgelesen wird nur Kana (plus Satzzeichen), sonst braucht der Satz eine Lesung.
+        expect(spoken).toMatch(/^[\u3040-\u30ff、。？！…・「」 ]+$/);
+      }
+    }
+  });
+
+  it('bietet für eigene Sätze drei verschiedene Möglichkeiten, die erste ist richtig', () => {
+    const random = seeded(5);
+    for (const d of DIALOGS) {
+      for (const role of [0, 1] as const) {
+        for (const step of dialogSteps(d, role, random)) {
+          if (step.kind !== 'me') continue;
+          expect(step.exercise.options).toHaveLength(3);
+          expect(new Set(step.exercise.options).size).toBe(3);
+          expect(step.exercise.options[0]).toBe(step.line.ja);
+        }
+      }
+    }
   });
 });

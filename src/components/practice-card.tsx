@@ -55,6 +55,34 @@ export function PracticeCard({ title, selected, due, fresh, href, emptyHint }: P
   );
 }
 
+/** Zeile, die eine Seite öffnet: Titel, Untertitel und optional eine Zahl als Abzeichen. */
+export function LinkRow({ title, subtitle, count, href }: { title: string; subtitle: string; count?: number; href: Href }) {
+  const theme = useTheme();
+  const highlight = !!count && count > 0;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}: ${subtitle}`}
+      onPress={() => router.push(href)}
+      style={({ pressed }) => [styles.row, windowStyle(theme, highlight ? theme.accentSoft : undefined), { opacity: pressed ? 0.7 : 1 }]}>
+      <View style={styles.text}>
+        <ThemedText type="smallBold">{title}</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          {subtitle}
+        </ThemedText>
+      </View>
+      {count !== undefined ? (
+        <View style={[styles.badge, { backgroundColor: highlight ? theme.accent : theme.background, borderColor: highlight ? theme.accent : theme.border }]}>
+          <ThemedText type="smallBold" style={{ color: highlight ? theme.onAccent : theme.textSecondary }}>
+            {count}
+          </ThemedText>
+        </View>
+      ) : null}
+      <ThemedText themeColor="textSecondary">›</ThemedText>
+    </Pressable>
+  );
+}
+
 /** Kleine Abschnittsüberschrift, damit Seiten klar gegliedert sind. */
 export function SectionTitle({ children, hint }: { children: string; hint?: string }) {
   const theme = useTheme();

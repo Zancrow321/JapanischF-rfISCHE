@@ -51,6 +51,8 @@ export type OrderExercise = {
   kind: 'order';
   /** Der deutsche Satz, der übersetzt werden soll */
   question: string;
+  /** Aufforderung über dem Satz; Standard „Lege den Satz auf Japanisch:“ */
+  prompt?: string;
   tiles: string[];
   /** Bausteine, die nicht in den Satz gehören (Ablenkung) */
   extra?: string[];

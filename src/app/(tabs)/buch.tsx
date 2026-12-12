@@ -3,10 +3,10 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ALL_LESSONS, BOOK, chapterDone, chapterOf, recommendedLesson, type Lesson, type LessonProgress } from '@/book';
+import { ALL_LESSONS, BOOK, DIALOGS, chapterDone, chapterOf, recommendedLesson, type Lesson, type LessonProgress } from '@/book';
 import { Fold } from '@/components/book';
 import { Button } from '@/components/button';
-import { SectionTitle } from '@/components/practice-card';
+import { LinkRow, SectionTitle } from '@/components/practice-card';
 import { ProgressBar } from '@/components/quiz';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
@@ -14,6 +14,7 @@ import { Spacing } from '@/constants/theme';
 import { countMissingBookWords, syncAllBookWords } from '@/db/lessons';
 import { vocabListItemId } from '@/db/vocab';
 import { useBookProgress } from '@/hooks/use-book';
+import { useMistakeCount } from '@/hooks/use-mistakes';
 import { useSelection } from '@/hooks/use-selection';
 import { useTheme, windowStyle } from '@/hooks/use-theme';
 
@@ -23,6 +24,7 @@ const openLesson = (l: Lesson) => router.push({ pathname: '/buch/[id]', params: 
 export default function BookScreen() {
   const theme = useTheme();
   const { progress } = useBookProgress();
+  const mistakes = useMistakeCount();
   const next = recommendedLesson(progress);
   /** Aufgeklappte Kapitel; anfangs nur das mit der empfohlenen Lektion */
   const [open, setOpen] = useState<Set<string> | null>(null);
@@ -74,6 +76,14 @@ export default function BookScreen() {
         );
       })}
 
+      <SectionTitle>Wiederholen</SectionTitle>
+      <LinkRow title="Dialog-Training" subtitle={`${DIALOGS.length} Dialoge mit verteilten Rollen`} href="/buch/dialoge" />
+      <LinkRow
+        title="Fehlerkiste"
+        subtitle={mistakes ? 'Falsch beantwortete Fragen gezielt üben' : 'Noch leer – Fehler landen automatisch hier'}
+        count={mistakes ?? 0}
+        href="/fehlerkiste"
+      />
       <BookWordsCard />
     </Screen>
   );

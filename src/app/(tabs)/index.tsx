@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { recommendedLesson } from '@/book';
 import { Button } from '@/components/button';
-import { PracticeCard, SectionTitle } from '@/components/practice-card';
+import { LinkRow, PracticeCard, SectionTitle } from '@/components/practice-card';
+import { ProgressBar } from '@/components/quiz';
 import { Screen } from '@/components/screen';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -11,6 +12,7 @@ import { ALL_KANA } from '@/data/kana';
 import { KANJI, kanjiItemId } from '@/data/kanji';
 import { useBookProgress } from '@/hooks/use-book';
 import { useKanaDue, useKanjiDue } from '@/hooks/use-kana-due';
+import { useMistakeCount } from '@/hooks/use-mistakes';
 import { useSelection } from '@/hooks/use-selection';
 import { useStats } from '@/hooks/use-stats';
 import { useTheme, windowStyle } from '@/hooks/use-theme';
@@ -27,6 +29,7 @@ export default function StartScreen() {
   const stats = useStats();
   const vocab = useVocabOverview();
   const book = useBookProgress();
+  const mistakes = useMistakeCount();
   const nextLesson = book.loaded ? recommendedLesson(book.progress) : undefined;
   const kanaActive = ALL_KANA.filter((k) => active.has(k.id)).length;
   const kanjiActive = KANJI.filter((k) => active.has(kanjiItemId(k))).length;
@@ -42,13 +45,22 @@ export default function StartScreen() {
         </ThemedText>
       </View>
 
-      <View style={styles.statsRow}>
-        <Stat label="Lernserie" value={stats ? `${stats.streak} ${stats.streak === 1 ? 'Tag' : 'Tage'}` : '–'} />
-        <Stat label="Heute geübt" value={stats ? String(stats.reviewsToday) : '–'} />
-        <Stat
-          label="Heute richtig"
-          value={stats && stats.reviewsToday > 0 ? `${Math.round((stats.correctToday / stats.reviewsToday) * 100)} %` : '–'}
-        />
+      <View style={[styles.card, windowStyle(theme)]}>
+        <View style={styles.goalRow}>
+          <ThemedText type="smallBold">Tagesziel</ThemedText>
+          <ThemedText type="smallBold" style={{ color: stats && stats.reviewsToday >= stats.goal ? theme.success : theme.text }}>
+            {stats ? `${Math.min(stats.reviewsToday, stats.goal)} / ${stats.goal}` : '–'}
+            {stats && stats.reviewsToday >= stats.goal ? ' ✓' : ''}
+          </ThemedText>
+        </View>
+        <ProgressBar value={stats ? Math.min(1, stats.reviewsToday / stats.goal) : 0} />
+        <ThemedText type="small" themeColor="textSecondary">
+          {stats
+            ? `Serie: ${stats.streak} ${stats.streak === 1 ? 'Tag' : 'Tage'} mit erreichtem Ziel${
+                stats.reviewsToday > 0 ? ` · heute ${Math.round((stats.correctToday / stats.reviewsToday) * 100)} % richtig` : ''
+              }`
+            : ' '}
+        </ThemedText>
       </View>
 
       {nextLesson ? (
@@ -90,22 +102,13 @@ export default function StartScreen() {
           {...readDue}
         />
       )}
+      {mistakes ? (
+        <LinkRow title="Fehlerkiste" subtitle="Falsch beantwortete Fragen wiederholen" count={mistakes} href="/fehlerkiste" />
+      ) : null}
       <ThemedText type="small" themeColor="textSecondary" style={styles.footer}>
         Ausgewählt: {kanaActive} Kana, {kanjiActive} Kanji · {stats?.totalReviews ?? 0} Antworten insgesamt
       </ThemedText>
     </Screen>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  const theme = useTheme();
-  return (
-    <View style={[styles.stat, windowStyle(theme, theme.backgroundElement)]}>
-      <ThemedText style={styles.statValue}>{value}</ThemedText>
-      <ThemedText type="small" themeColor="textSecondary">
-        {label}
-      </ThemedText>
-    </View>
   );
 }
 
@@ -114,8 +117,6 @@ const styles = StyleSheet.create({
   logo: { fontSize: 32, lineHeight: 42, fontWeight: 700 },
   tagline: { flexShrink: 1 },
   footer: { textAlign: 'center', marginTop: Spacing.two },
-  card: { borderRadius: Spacing.three, padding: Spacing.three, gap: Spacing.one },
-  statsRow: { flexDirection: 'row', gap: Spacing.two },
-  stat: { flex: 1, borderRadius: Spacing.three, paddingVertical: Spacing.two, paddingHorizontal: Spacing.one, alignItems: 'center', gap: 2 },
-  statValue: { fontSize: 20, lineHeight: 26, fontWeight: 700 },
+  card: { borderRadius: Spacing.three, padding: Spacing.three, gap: Spacing.two },
+  goalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });
